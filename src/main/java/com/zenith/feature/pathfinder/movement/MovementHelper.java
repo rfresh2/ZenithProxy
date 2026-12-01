@@ -409,6 +409,9 @@ public final class MovementHelper {
     public static Ternary canWalkOnBlockState(int blockStateId) {
         Block block = BlockStateInterface.getBlock(blockStateId);
 
+        if (block.blockTags().contains(BlockTags.SHULKER_BOXES)) {
+            // todo: check shulker box open state
+        }
         if (isBlockNormalCube(blockStateId) && block != BlockRegistry.MAGMA_BLOCK && block != BlockRegistry.BUBBLE_COLUMN && block != BlockRegistry.HONEY_BLOCK) {
             return YES;
         }
@@ -587,6 +590,9 @@ public final class MovementHelper {
         // can we look at the center of a side face of this block and likely be able to place?
         // (thats how this check is used)
         // therefore dont include weird things that we technically could place against (like carpet) but practically can't
+        if (block.blockTags().contains(BlockTags.SHULKER_BOXES)) {
+            return false;
+        }
         return isBlockNormalCube(blockStateId)
             || block == BlockRegistry.GLASS
             || block.name().endsWith("_stained_glass")
@@ -849,7 +855,7 @@ public final class MovementHelper {
         if (block == BlockRegistry.BAMBOO
             || block == BlockRegistry.MOVING_PISTON
             || block == BlockRegistry.SCAFFOLDING
-            || block.blockTags().contains(BlockTags.SHULKER_BOXES)
+//            || block.blockTags().contains(BlockTags.SHULKER_BOXES)
             || block == BlockRegistry.POINTED_DRIPSTONE
             || (block.name().contains("amethyst") && block != BlockRegistry.AMETHYST_BLOCK)
         ) {

@@ -1,6 +1,6 @@
 plugins {
     `java-library`
-    id("org.graalvm.buildtools.native") version "1.1.18"
+    id("org.graalvm.buildtools.native") version "1.1.20"
     id("com.gradleup.shadow") version "9.6.1"
     id("io.freefair.lombok") version "9.8.3"
     `maven-publish`
@@ -32,7 +32,7 @@ repositories {
     mavenLocal()
 }
 
-val mcplVersion = "26.3.0.6"
+val mcplVersion = "26.3.0.7"
 dependencies {
     api("com.github.rfresh2:JDA:6.7.37") {
         exclude(group = "club.minnced")
@@ -42,7 +42,7 @@ dependencies {
     api("com.github.rfresh2:MCProtocolLib:$mcplVersion") {
         exclude(group = "io.netty")
     }
-    api(platform("io.netty:netty-bom:4.2.20.Final"))
+    api(platform("io.netty:netty-bom:4.2.21.Final"))
     api("io.netty:netty-buffer")
     api("io.netty:netty-codec-haproxy")
     api("io.netty:netty-codec-dns")
@@ -78,14 +78,14 @@ dependencies {
     api("com.github.rfresh2.fastutil.maps:reference-object-maps")
     api("com.github.rfresh2.fastutil.maps:long-double-maps")
     api("com.github.rfresh2.fastutil.queues:int-queues")
-    api("com.viaversion:viaversion-common:5.12.2")
-    api("com.viaversion:viabackwards-common:5.12.2")
+    api("com.viaversion:viaversion-common:5.12.3")
+    api("com.viaversion:viabackwards-common:5.12.3")
     api("com.viaversion:viarewind-common:4.2.0")
-    api("org.jline:jline:4.4.6")
+    api("org.jline:jline:4.7.1")
     api("ar.com.hjg:pngj:2.1.0")
     api("com.zaxxer:HikariCP:7.1.0")
     api("org.postgresql:postgresql:42.7.13")
-    api("org.jdbi:jdbi3-postgres:3.54.0")
+    api("org.jdbi:jdbi3-postgres:3.55.0")
     api("com.google.guava:guava:33.7.1-jre")
     api("ch.qos.logback:logback-classic:1.6.4")
     api("org.slf4j:slf4j-api:2.0.18")

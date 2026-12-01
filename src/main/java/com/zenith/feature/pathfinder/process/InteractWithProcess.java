@@ -11,6 +11,7 @@ import com.zenith.feature.pathfinder.PathingCommand;
 import com.zenith.feature.pathfinder.PathingCommandType;
 import com.zenith.feature.pathfinder.PathingRequestFuture;
 import com.zenith.feature.pathfinder.goals.Goal;
+import com.zenith.feature.pathfinder.goals.GoalBlock;
 import com.zenith.feature.pathfinder.goals.GoalNear;
 import com.zenith.feature.player.*;
 import com.zenith.feature.player.raycast.RaycastHelper;
@@ -250,7 +251,12 @@ public class InteractWithProcess extends BaritoneProcessHelper {
             }
             // todo: some antistuck func here
             int rangeSq = Math.max(2, ((int) Math.pow(BOT.getBlockReachDistance() - 1, 2)));
-            return new PathingCommand(new GoalNear(x, y, z, rangeSq), PathingCommandType.REVALIDATE_GOAL_AND_PATH);
+            Goal goal = new GoalNear(x, y, z, rangeSq);
+            var player = CACHE.getPlayerCache().getThePlayer().blockPos();
+            if (goal.isInGoal(player.x(), player.y(), player.z())) {
+                goal = new GoalBlock(x, y, z);
+            }
+            return new PathingCommand(goal, PathingCommandType.REVALIDATE_GOAL_AND_PATH);
         }
 
         public boolean targetValid() {
@@ -465,7 +471,12 @@ public class InteractWithProcess extends BaritoneProcessHelper {
             }
             // todo: some antistuck func here
             int rangeSq = Math.max(2, ((int) Math.pow(BOT.getBlockReachDistance() - 1, 2)));
-            return new PathingCommand(new GoalNear(x, y, z, rangeSq), PathingCommandType.REVALIDATE_GOAL_AND_PATH);
+            Goal goal = new GoalNear(x, y, z, rangeSq);
+            var player = CACHE.getPlayerCache().getThePlayer().blockPos();
+            if (goal.isInGoal(player.x(), player.y(), player.z())) {
+                goal = new GoalBlock(x, y, z);
+            }
+            return new PathingCommand(goal, PathingCommandType.REVALIDATE_GOAL_AND_PATH);
         }
 
         @Override
@@ -562,7 +573,12 @@ public class InteractWithProcess extends BaritoneProcessHelper {
             }
             // todo: some antistuck func here
             int rangeSq = Math.max(2, ((int) Math.pow(BOT.getBlockReachDistance() - 1, 2)));
-            return new PathingCommand(new GoalNear(x, y, z, rangeSq), PathingCommandType.REVALIDATE_GOAL_AND_PATH);
+            Goal goal = new GoalNear(x, y, z, rangeSq);
+            var player = CACHE.getPlayerCache().getThePlayer().blockPos();
+            if (goal.isInGoal(player.x(), player.y(), player.z())) {
+                goal = new GoalBlock(x, y, z);
+            }
+            return new PathingCommand(goal, PathingCommandType.REVALIDATE_GOAL_AND_PATH);
         }
 
         @Override
@@ -665,7 +681,12 @@ public class InteractWithProcess extends BaritoneProcessHelper {
             // todo: some antistuck func here
             int rangeSq = Math.max(2, ((int) Math.pow(BOT.getEntityInteractDistance() - 1, 2)));
             BlockPos entityPos = new BlockPos(MathHelper.floorI(entity.getX()), Math.round(entity.getY()), MathHelper.floorI(entity.getZ()));
-            return new PathingCommand(new GoalNear(entityPos, rangeSq), PathingCommandType.REVALIDATE_GOAL_AND_PATH);
+            Goal goal = new GoalNear(entityPos, rangeSq);
+            var player = CACHE.getPlayerCache().getThePlayer().blockPos();
+            if (goal.isInGoal(player.x(), player.y(), player.z())) {
+                goal = new GoalBlock(entityPos);
+            }
+            return new PathingCommand(goal, PathingCommandType.REVALIDATE_GOAL_AND_PATH);
         }
 
         @Override

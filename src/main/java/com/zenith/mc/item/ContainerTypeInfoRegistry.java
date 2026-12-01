@@ -162,7 +162,7 @@ public class ContainerTypeInfoRegistry {
             9
         );
         register(
-            ContainerType.CRAFTER_3x3,
+            ContainerType.CRAFTER_3X3,
             """
             ╔═══╦═══╦═══╗
             ║%1$2s ║%2$2s ║%3$2s ║
@@ -194,7 +194,7 @@ public class ContainerTypeInfoRegistry {
             1
         );
         register(
-            List.of(ContainerType.BLAST_FURNACE, ContainerType.FURNACE, ContainerType.GRINDSTONE, ContainerType.SMOKER, ContainerType.CARTOGRAPHY),
+            List.of(ContainerType.BLAST_FURNACE, ContainerType.FURNACE, ContainerType.GRINDSTONE, ContainerType.SMOKER, ContainerType.CARTOGRAPHY_TABLE),
             """
             ╔═══╗
             ║%1$2s ║

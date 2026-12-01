@@ -25,19 +25,19 @@ public record InstancedPluginAPI(
 
     @Override
     public <T> T registerConfig(String fileName, Class<T> configClass, ConfigSerializer serializer) {
-        getLogger().debug("Registering config: {} [{}] using serializer: {}", fileName, configClass.getSimpleName(), serializer.getClass().getSimpleName());
+        getLogger().debug("Registering config: `{}` ({}) using serializer: {}", fileName, configClass.getName(), serializer.getClass().getName());
         return PLUGIN_MANAGER.registerConfig(fileName, configClass, serializer);
     }
 
     @Override
     public void registerModule(final Module module) {
-        getLogger().debug("Registering module: {}", module);
+        getLogger().debug("Registering module: {}", module.getClass().getName());
         MODULE.registerModule(module);
     }
 
     @Override
     public void registerCommand(final Command command) {
-        getLogger().debug("Registering command: {}", command);
+        getLogger().debug("Registering command: `{}` : {}", command.commandUsage().getName(), command.getClass().getName());
         COMMAND.registerPluginCommand(command);
     }
 
