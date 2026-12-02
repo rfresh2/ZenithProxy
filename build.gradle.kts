@@ -84,7 +84,7 @@ dependencies {
     api("org.jline:jline:4.7.1")
     api("ar.com.hjg:pngj:2.1.0")
     api("com.zaxxer:HikariCP:7.1.0")
-    api("org.postgresql:postgresql:42.7.13")
+    api("org.postgresql:postgresql:42.7.15")
     api("org.jdbi:jdbi3-postgres:3.55.0")
     api("com.google.guava:guava:33.7.1-jre")
     api("ch.qos.logback:logback-classic:1.6.4")
@@ -110,7 +110,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     compileOnly("com.google.auto.service:auto-service-annotations:1.1.1")
     annotationProcessor("com.google.auto.service:auto-service:1.1.1")
-    compileOnly("org.graalvm.sdk:nativeimage:25.5.5.0.3")
+    compileOnly("org.graalvm.sdk:nativeimage:25.6.5.1")
 }
 
 lombok {
