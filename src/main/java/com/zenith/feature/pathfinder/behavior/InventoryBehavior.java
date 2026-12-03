@@ -4,8 +4,8 @@ import com.zenith.cache.data.inventory.Container;
 import com.zenith.feature.inventory.InventoryActionRequest;
 import com.zenith.feature.inventory.actions.MoveToHotbarSlot;
 import com.zenith.feature.inventory.actions.SetHeldItem;
-import com.zenith.feature.inventory.util.InventoryUtil;
 import com.zenith.feature.pathfinder.Baritone;
+import com.zenith.feature.pathfinder.util.ToolSet;
 import com.zenith.mc.block.BlockRegistry;
 import com.zenith.mc.item.ItemData;
 import com.zenith.mc.item.ItemRegistry;
@@ -46,7 +46,7 @@ public class InventoryBehavior extends Behavior {
         if (throwawayIndex > -1 && throwawayIndex < 36) { // aka there are none on the hotbar, but there are some in main inventory
             requestSwapWithHotBar(throwawayIndex, 8);
         }
-        int pickIndex = InventoryUtil.bestToolAgainst(BlockRegistry.STONE);
+        int pickIndex = ToolSet.getBestInvSlot(BlockRegistry.STONE, CONFIG.client.extra.pathfinder.preferSilkTouch);
         if (pickIndex > -1 && pickIndex < 36) {
             requestSwapWithHotBar(pickIndex, 6);
         }

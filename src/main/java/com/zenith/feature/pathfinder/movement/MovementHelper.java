@@ -652,7 +652,7 @@ public final class MovementHelper {
      */
     public static void switchToBestToolFor(Block b, ToolSet ts, boolean preferSilkTouch) {
         if (CONFIG.client.extra.pathfinder.autoTool && !CONFIG.client.extra.pathfinder.assumeExternalAutoTool) {
-            int hotbarSlotId = ts.getBestSlot(b, preferSilkTouch);
+            int hotbarSlotId = ToolSet.getBestSlot(b, preferSilkTouch);
             INVENTORY.submit(InventoryActionRequest.builder()
                 .owner(BARITONE)
                 .actions(new SetHeldItem(hotbarSlotId))

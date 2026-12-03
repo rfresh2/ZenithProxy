@@ -1243,7 +1243,7 @@ public final class ElytraBehavior implements ProcessUtil {
 
     public int findGoodElytra() {
         var invy = CACHE.getPlayerCache().getPlayerInventory();
-        for (int i = 9; i < 45; i++) {
+        for (int i = 45; i >= 9; i--) {
             var slot = invy.get(i);
             if (slot != null && slot.getId() == ItemRegistry.ELYTRA.id() && ItemUtil.getDamageUntilBreak(slot) > 2) {
                 return i;
