@@ -10,10 +10,13 @@ import com.zenith.feature.pathfinder.util.RotationUtils;
 import com.zenith.feature.pathfinder.util.WorldScanner;
 import com.zenith.feature.player.Rotation;
 import com.zenith.feature.player.World;
+import com.zenith.mc.biome.Biome;
+import com.zenith.mc.biome.BiomeRegistry;
 import com.zenith.mc.block.Block;
 import com.zenith.mc.block.BlockPos;
 import com.zenith.mc.block.BlockRegistry;
 import com.zenith.mc.item.ItemRegistry;
+import org.geysermc.mcprotocollib.protocol.data.game.chunk.ChunkSection;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.metadata.MetadataTypes;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.type.EntityType;
 import org.geysermc.mcprotocollib.protocol.data.game.item.ItemStack;
@@ -165,15 +168,17 @@ public final class MineProcess extends BaritoneProcessHelper implements IBariton
             CalculationContext context = new CalculationContext();
             List<BlockPos> locs2 = prune(context, new ArrayList<>(locs), filter, 64, blacklist, droppedItemsScan());
             // can't reassign locs, gotta make a new var locs2, because we use it in a lambda right here, and variables you use in a lambda must be effectively final
-            Goal goal = new GoalComposite(locs2.stream().map(loc -> coalesce(loc, locs2, context)).toArray(Goal[]::new));
             knownOreLocations = locs2;
-//            PATH_LOG.info("Mine goal updated to " + goal);
-            return new PathingCommand(goal, PathingCommandType.REVALIDATE_GOAL_AND_PATH);
+            if (!locs2.isEmpty()) {
+                Goal goal = new GoalComposite(locs2.stream().map(loc -> coalesce(loc, locs2, context)).toArray(Goal[]::new));
+//                PATH_LOG.info("Mine goal updated to " + goal);
+                return new PathingCommand(goal, PathingCommandType.REVALIDATE_GOAL_AND_PATH);
+            }
         }
         // we don't know any ore locations at the moment
         // only when we should explore for blocks or are in legit mode we do this
         if (!initialScanCompleted) return new PathingCommand(null, PathingCommandType.REQUEST_PAUSE);
-        int y = -59;
+        int y = World.getCurrentDimension().minY() >= 0 ? ctx.playerFeet().y() : -59;
         if (branchPoint == null) {
             branchPoint = ctx.playerFeet();
         }
@@ -396,6 +401,8 @@ public final class MineProcess extends BaritoneProcessHelper implements IBariton
 
             .filter(pos -> !blacklist.contains(pos))
 
+            .filter(pos -> !isAvoidedBiome(pos))
+
             .filter(pos -> {
                 if (CONFIG.client.extra.pathfinder.mineProcessLimitY) {
                     if (pos.y() > CONFIG.client.extra.pathfinder.mineProcessMaxY || pos.y() < CONFIG.client.extra.pathfinder.mineProcessMinY) {
@@ -412,6 +419,16 @@ public final class MineProcess extends BaritoneProcessHelper implements IBariton
             return locs.subList(0, max);
         }
         return locs;
+    }
+
+    private static boolean isAvoidedBiome(final BlockPos pos) {
+        final Set<String> avoided = CONFIG.client.extra.pathfinder.mineProcessAvoidBiomes;
+        if (avoided.isEmpty()) return false;
+        final ChunkSection section = CACHE.getChunkCache().getChunkSection(pos.x(), pos.y(), pos.z());
+        if (section == null) return false;
+        final int biomeId = section.getBiomeData().get((pos.x() >> 2) & 3, (pos.y() >> 2) & 3, (pos.z() >> 2) & 3);
+        final Biome biome = BiomeRegistry.REGISTRY.get(biomeId);
+        return biome != null && avoided.contains(biome.name());
     }
 
     public static boolean plausibleToBreak(CalculationContext ctx, BlockPos pos) {
