@@ -22,6 +22,7 @@ import com.zenith.util.math.MathHelper;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg;
 import static com.mojang.brigadier.arguments.DoubleArgumentType.getDouble;
@@ -38,10 +39,7 @@ import static com.zenith.command.brigadier.CustomStringArgumentType.getString;
 import static com.zenith.command.brigadier.CustomStringArgumentType.wordWithChars;
 import static com.zenith.command.brigadier.ItemArgument.getItem;
 import static com.zenith.command.brigadier.ItemArgument.item;
-import static com.zenith.command.brigadier.RegistryDataArgument.biome;
-import static com.zenith.command.brigadier.RegistryDataArgument.entity;
-import static com.zenith.command.brigadier.RegistryDataArgument.getBiome;
-import static com.zenith.command.brigadier.RegistryDataArgument.getEntity;
+import static com.zenith.command.brigadier.RegistryDataArgument.*;
 import static com.zenith.command.brigadier.ToggleArgumentType.getToggle;
 import static com.zenith.command.brigadier.ToggleArgumentType.toggle;
 import static com.zenith.command.brigadier.Vec2Argument.getVec2;
@@ -1142,7 +1140,9 @@ public class PathfinderCommand extends Command {
         final var avoided = CONFIG.client.extra.pathfinder.mineProcessAvoidBiomes;
         c.getSource().getEmbed()
             .title("Pathfinder")
-            .addField("Avoided Biomes", avoided.isEmpty() ? "none" : String.join("\n", avoided.stream().sorted().toList()))
+            .addField("Avoided Biomes", avoided.isEmpty()
+                ? "none"
+                : avoided.stream().sorted().map(b -> "`" + b + "`").collect(Collectors.joining("\n")))
             .primaryColor();
     }
 

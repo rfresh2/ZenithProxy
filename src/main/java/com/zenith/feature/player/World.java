@@ -4,6 +4,8 @@ import com.zenith.cache.data.chunk.Chunk;
 import com.zenith.cache.data.entity.Entity;
 import com.zenith.cache.data.entity.EntityLiving;
 import com.zenith.feature.player.tickable.block_entity.TickableBlockEntity;
+import com.zenith.mc.biome.Biome;
+import com.zenith.mc.biome.BiomeRegistry;
 import com.zenith.mc.block.*;
 import com.zenith.mc.block.properties.api.BlockStateProperties;
 import com.zenith.mc.block.properties.api.Property;
@@ -33,7 +35,7 @@ import static com.zenith.Globals.*;
 public class World {
     public @Nullable ChunkSection getChunkSection(final int x, final int y, final int z) {
         try {
-            return CACHE.getChunkCache().getChunkSection(x, y, z );
+            return CACHE.getChunkCache().getChunkSection(x, y, z);
         } catch (final Exception e) {
             CLIENT_LOG.error("error finding chunk section for pos: {}, {}, {}", x, y, z, e);
         }
@@ -57,6 +59,13 @@ public class World {
 
     public boolean isChunkLoadedChunkPos(final int chunkX, final int chunkZ) {
         return CACHE.getChunkCache().isChunkLoaded(chunkX, chunkZ);
+    }
+
+    public @Nullable Biome getBiome(final int x, final int y, final int z) {
+        var section = getChunkSection(x, y, z);
+        if (section == null) return null;
+        var biomeData = section.getBiome((x >> 2) & 3, (y >> 2) & 3, (z >> 2) & 3);
+        return BiomeRegistry.REGISTRY.get(biomeData);
     }
 
     public int getSurfaceHeight(int x, int z) {

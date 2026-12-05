@@ -11,12 +11,10 @@ import com.zenith.feature.pathfinder.util.WorldScanner;
 import com.zenith.feature.player.Rotation;
 import com.zenith.feature.player.World;
 import com.zenith.mc.biome.Biome;
-import com.zenith.mc.biome.BiomeRegistry;
 import com.zenith.mc.block.Block;
 import com.zenith.mc.block.BlockPos;
 import com.zenith.mc.block.BlockRegistry;
 import com.zenith.mc.item.ItemRegistry;
-import org.geysermc.mcprotocollib.protocol.data.game.chunk.ChunkSection;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.metadata.MetadataTypes;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.type.EntityType;
 import org.geysermc.mcprotocollib.protocol.data.game.item.ItemStack;
@@ -176,16 +174,12 @@ public final class MineProcess extends BaritoneProcessHelper implements IBariton
             }
         }
         // we don't know any ore locations at the moment
-        // only when we should explore for blocks or are in legit mode we do this
         if (!initialScanCompleted) return new PathingCommand(null, PathingCommandType.REQUEST_PAUSE);
-        int y = World.getCurrentDimension().minY() >= 0 ? ctx.playerFeet().y() : -59;
         if (branchPoint == null) {
             branchPoint = ctx.playerFeet();
         }
-        // TODO shaft mode, mine 1x1 shafts to either side
-        // TODO also, see if the GoalRunAway with maintain Y at 11 works even from the surface
         if (branchPointRunaway == null) {
-            branchPointRunaway = new GoalRunAway(1, y, branchPoint) {
+            branchPointRunaway = new GoalRunAway(1, branchPoint) {
                 @Override
                 public boolean isInGoal(int x, int y, int z) {
                     return false;
@@ -424,11 +418,9 @@ public final class MineProcess extends BaritoneProcessHelper implements IBariton
     private static boolean isAvoidedBiome(final BlockPos pos) {
         final Set<String> avoided = CONFIG.client.extra.pathfinder.mineProcessAvoidBiomes;
         if (avoided.isEmpty()) return false;
-        final ChunkSection section = CACHE.getChunkCache().getChunkSection(pos.x(), pos.y(), pos.z());
-        if (section == null) return false;
-        final int biomeId = section.getBiomeData().get((pos.x() >> 2) & 3, (pos.y() >> 2) & 3, (pos.z() >> 2) & 3);
-        final Biome biome = BiomeRegistry.REGISTRY.get(biomeId);
-        return biome != null && avoided.contains(biome.name());
+        final Biome biome = World.getBiome(pos.x(), pos.y(), pos.z());
+        if (biome == null) return false;
+        return avoided.contains(biome.name());
     }
 
     public static boolean plausibleToBreak(CalculationContext ctx, BlockPos pos) {

@@ -241,7 +241,7 @@ public final class Config {
                 public boolean mineProcessLimitY = false;
                 public int mineProcessMaxY = 360;
                 public int mineProcessMinY = -128;
-                public final Set<String> mineProcessAvoidBiomes = new ObjectArraySet<>(new String[]{});
+                public final Set<String> mineProcessAvoidBiomes = new ObjectArraySet<>();
                 public final Set<String> acceptableThrowawayItems = new ObjectArraySet<>(new String[]{
                     ItemRegistry.DIRT.name(),
                     ItemRegistry.COBBLESTONE.name(),
