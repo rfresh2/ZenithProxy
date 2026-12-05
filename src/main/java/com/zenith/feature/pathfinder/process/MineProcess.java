@@ -10,6 +10,7 @@ import com.zenith.feature.pathfinder.util.RotationUtils;
 import com.zenith.feature.pathfinder.util.WorldScanner;
 import com.zenith.feature.player.Rotation;
 import com.zenith.feature.player.World;
+import com.zenith.mc.biome.Biome;
 import com.zenith.mc.block.Block;
 import com.zenith.mc.block.BlockPos;
 import com.zenith.mc.block.BlockRegistry;
@@ -165,22 +166,20 @@ public final class MineProcess extends BaritoneProcessHelper implements IBariton
             CalculationContext context = new CalculationContext();
             List<BlockPos> locs2 = prune(context, new ArrayList<>(locs), filter, 64, blacklist, droppedItemsScan());
             // can't reassign locs, gotta make a new var locs2, because we use it in a lambda right here, and variables you use in a lambda must be effectively final
-            Goal goal = new GoalComposite(locs2.stream().map(loc -> coalesce(loc, locs2, context)).toArray(Goal[]::new));
             knownOreLocations = locs2;
-//            PATH_LOG.info("Mine goal updated to " + goal);
-            return new PathingCommand(goal, PathingCommandType.REVALIDATE_GOAL_AND_PATH);
+            if (!locs2.isEmpty()) {
+                Goal goal = new GoalComposite(locs2.stream().map(loc -> coalesce(loc, locs2, context)).toArray(Goal[]::new));
+//                PATH_LOG.info("Mine goal updated to " + goal);
+                return new PathingCommand(goal, PathingCommandType.REVALIDATE_GOAL_AND_PATH);
+            }
         }
         // we don't know any ore locations at the moment
-        // only when we should explore for blocks or are in legit mode we do this
         if (!initialScanCompleted) return new PathingCommand(null, PathingCommandType.REQUEST_PAUSE);
-        int y = -59;
         if (branchPoint == null) {
             branchPoint = ctx.playerFeet();
         }
-        // TODO shaft mode, mine 1x1 shafts to either side
-        // TODO also, see if the GoalRunAway with maintain Y at 11 works even from the surface
         if (branchPointRunaway == null) {
-            branchPointRunaway = new GoalRunAway(1, y, branchPoint) {
+            branchPointRunaway = new GoalRunAway(1, branchPoint) {
                 @Override
                 public boolean isInGoal(int x, int y, int z) {
                     return false;
@@ -396,6 +395,8 @@ public final class MineProcess extends BaritoneProcessHelper implements IBariton
 
             .filter(pos -> !blacklist.contains(pos))
 
+            .filter(pos -> !isAvoidedBiome(pos))
+
             .filter(pos -> {
                 if (CONFIG.client.extra.pathfinder.mineProcessLimitY) {
                     if (pos.y() > CONFIG.client.extra.pathfinder.mineProcessMaxY || pos.y() < CONFIG.client.extra.pathfinder.mineProcessMinY) {
@@ -412,6 +413,14 @@ public final class MineProcess extends BaritoneProcessHelper implements IBariton
             return locs.subList(0, max);
         }
         return locs;
+    }
+
+    private static boolean isAvoidedBiome(final BlockPos pos) {
+        final Set<String> avoided = CONFIG.client.extra.pathfinder.mineProcessAvoidBiomes;
+        if (avoided.isEmpty()) return false;
+        final Biome biome = World.getBiome(pos.x(), pos.y(), pos.z());
+        if (biome == null) return false;
+        return avoided.contains(biome.name());
     }
 
     public static boolean plausibleToBreak(CalculationContext ctx, BlockPos pos) {

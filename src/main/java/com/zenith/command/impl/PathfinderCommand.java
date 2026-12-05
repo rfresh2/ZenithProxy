@@ -22,6 +22,7 @@ import com.zenith.util.math.MathHelper;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg;
 import static com.mojang.brigadier.arguments.DoubleArgumentType.getDouble;
@@ -38,8 +39,7 @@ import static com.zenith.command.brigadier.CustomStringArgumentType.getString;
 import static com.zenith.command.brigadier.CustomStringArgumentType.wordWithChars;
 import static com.zenith.command.brigadier.ItemArgument.getItem;
 import static com.zenith.command.brigadier.ItemArgument.item;
-import static com.zenith.command.brigadier.RegistryDataArgument.entity;
-import static com.zenith.command.brigadier.RegistryDataArgument.getEntity;
+import static com.zenith.command.brigadier.RegistryDataArgument.*;
 import static com.zenith.command.brigadier.ToggleArgumentType.getToggle;
 import static com.zenith.command.brigadier.ToggleArgumentType.toggle;
 import static com.zenith.command.brigadier.Vec2Argument.getVec2;
@@ -1114,7 +1114,36 @@ public class PathfinderCommand extends Command {
                     .title("Pathfinder")
                     .addField("Mine Process Min Y", CONFIG.client.extra.pathfinder.mineProcessMinY)
                     .primaryColor();
-            })));
+            })))
+            .then(literal("mineProcessAvoidBiomes")
+                .executes(c -> {
+                    showAvoidBiomes(c);
+                })
+                .then(literal("list").executes(c -> {
+                    showAvoidBiomes(c);
+                }))
+                .then(literal("add").then(argument("biome", biome()).executes(c -> {
+                    CONFIG.client.extra.pathfinder.mineProcessAvoidBiomes.add(getBiome(c, "biome").name());
+                    showAvoidBiomes(c);
+                })))
+                .then(literal("del").then(argument("biome", biome()).executes(c -> {
+                    CONFIG.client.extra.pathfinder.mineProcessAvoidBiomes.remove(getBiome(c, "biome").name());
+                    showAvoidBiomes(c);
+                })))
+                .then(literal("clear").executes(c -> {
+                    CONFIG.client.extra.pathfinder.mineProcessAvoidBiomes.clear();
+                    showAvoidBiomes(c);
+                })));
+    }
+
+    private void showAvoidBiomes(final com.mojang.brigadier.context.CommandContext<CommandContext> c) {
+        final var avoided = CONFIG.client.extra.pathfinder.mineProcessAvoidBiomes;
+        c.getSource().getEmbed()
+            .title("Pathfinder")
+            .addField("Avoided Biomes", avoided.isEmpty()
+                ? "none"
+                : avoided.stream().sorted().map(b -> "`" + b + "`").collect(Collectors.joining("\n")))
+            .primaryColor();
     }
 
     private Map<String, String> getSettingsMap() {
@@ -1158,6 +1187,7 @@ public class PathfinderCommand extends Command {
         settingsMap.put("mineProcessLimitY", toggleStr(CONFIG.client.extra.pathfinder.mineProcessLimitY));
         settingsMap.put("mineProcessMaxY", String.valueOf(CONFIG.client.extra.pathfinder.mineProcessMaxY));
         settingsMap.put("mineProcessMinY", String.valueOf(CONFIG.client.extra.pathfinder.mineProcessMinY));
+        settingsMap.put("mineProcessAvoidBiomes", String.join(",", CONFIG.client.extra.pathfinder.mineProcessAvoidBiomes));
         return settingsMap;
     }
 
