@@ -56,10 +56,10 @@ public class AutoReconnect extends Module {
     }
 
     public void handleDisconnectEvent(ClientDisconnectEvent event) {
-        var autoReconnectEvent = new AutoReconnectDecisionEvent(event);
+        var autoReconnectEvent = new AutoReconnectDecisionEvent(event, CONFIG.client.extra.autoReconnect.delaySeconds);
         EVENT_BUS.post(autoReconnectEvent);
         if (!autoReconnectEvent.isCancelled()) {
-            scheduleAutoReconnect(CONFIG.client.extra.autoReconnect.delaySeconds);
+            scheduleAutoReconnect(autoReconnectEvent.getDelaySeconds());
         } else {
             info("Cancelling AutoReconnect because disconnect reason is not reconnectable");
         }
