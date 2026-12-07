@@ -90,7 +90,7 @@ dependencies {
     api("ch.qos.logback:logback-classic:1.6.4")
     api("org.slf4j:slf4j-api:2.0.18")
     api("org.slf4j:jul-to-slf4j:2.0.18")
-    api("com.mojang:brigadier:1.3.10")
+    api("com.mojang:brigadier:1.3.11")
     api("net.kyori:adventure-text-logger-slf4j")
     api("dev.omega24:upnp4j:1.0")
     api(platform("tools.jackson:jackson-bom:3.2.3"))
