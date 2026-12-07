@@ -562,6 +562,8 @@ public final class Config {
                     public boolean mentionOnDisconnect = false;
                     public boolean onTotemPop = false;
                     public int minTotemsRemaining = 50;
+                    public boolean endLowYDisconnect = false;
+                    public int endLowY = 0;
                 }
 
                 public static final class ActiveHours {
