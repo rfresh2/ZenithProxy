@@ -78,9 +78,9 @@ public class GoalRunAway implements Goal {
             minX = Math.min(minX, p.x() - distance);
             minY = Math.min(minY, p.y() - distance);
             minZ = Math.min(minZ, p.z() - distance);
-            maxX = Math.max(minX, p.x() + distance);
-            maxY = Math.max(minY, p.y() + distance);
-            maxZ = Math.max(minZ, p.z() + distance);
+            maxX = Math.max(maxX, p.x() + distance);
+            maxY = Math.max(maxY, p.y() + distance);
+            maxZ = Math.max(maxZ, p.z() + distance);
         }
         DoubleOpenHashSet maybeAlwaysInside = new DoubleOpenHashSet(); // see pull request #1978
         double minOutside = Double.POSITIVE_INFINITY;
@@ -126,7 +126,9 @@ public class GoalRunAway implements Goal {
     public int hashCode() {
         int hash = Arrays.hashCode(from);
         hash = hash * 1196803141 + distanceSq;
-        hash = hash * -2053788840 + maintainY;
+        if (maintainY != null) {
+            hash = hash * -2053788840 + maintainY;
+        }
         return hash;
     }
 

@@ -185,14 +185,23 @@ public final class GetToBlockProcess extends BaritoneProcessHelper {
         return "Get To " + gettingTo + ", " + knownLocations.size() + " known locations";
     }
 
-    private synchronized void rescan() {
-        if (gettingTo == null) {
-            knownLocations = Collections.emptyList();
-            return;
-        }
-        List<BlockPos> positions = WorldScanner.scanChunkRadius(new BlockOptionalMetaLookup(gettingTo), 64, -64, 32);
-        positions.removeIf(blacklist::contains);
-        knownLocations = positions;
+    private void rescan() {
+		Block target;
+		synchronized (this) {
+			target = gettingTo;
+			if (target == null) {
+				knownLocations = Collections.emptyList();
+				return;
+			}
+		}
+		List<BlockPos> positions = WorldScanner.scanChunkRadius(new BlockOptionalMetaLookup(target), 64, -64, 32);
+		synchronized (this) {
+			if (gettingTo != target) {
+				return;
+			}
+			positions.removeIf(blacklist::contains);
+			knownLocations = positions;
+		}
     }
 
     private Goal createGoal(BlockPos pos) {
