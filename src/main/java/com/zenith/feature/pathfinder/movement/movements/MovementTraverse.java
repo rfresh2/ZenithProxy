@@ -266,6 +266,7 @@ public class MovementTraverse extends Movement {
             Block high = BlockStateInterface.getBlock(src.above());
             if (ctx.player().getY() > src.y() + 0.1D
                 && !ctx.player().isOnGround()
+                && !ctx.player().isTouchingWater()
                 && (low.blockTags().contains(BlockTags.CLIMBABLE) || high.blockTags().contains(BlockTags.CLIMBABLE))
                 && !BlockStateInterface.getBlock(src.below()).blockTags().contains(BlockTags.CLIMBABLE)) {
                 // hitting W could cause us to climb the ladder instead of going forward

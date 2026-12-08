@@ -74,7 +74,7 @@ public final class Config {
         public String bindAddress = "0.0.0.0";
         public boolean maxPlaytimeReconnect = false;
         public long maxPlaytimeReconnectMins = 1440;
-        public int defaultClientRenderDistance = 25;
+        public int defaultClientRenderDistance = 16;
         public final ClientTimeout timeout = new ClientTimeout();
         public final Ping ping = new Ping();
         public final ChatSigning chatSigning = new ChatSigning();
@@ -241,6 +241,7 @@ public final class Config {
                 public boolean mineProcessLimitY = false;
                 public int mineProcessMaxY = 360;
                 public int mineProcessMinY = -128;
+                public final Set<String> mineProcessAvoidBiomes = new ObjectArraySet<>();
                 public final Set<String> acceptableThrowawayItems = new ObjectArraySet<>(new String[]{
                     ItemRegistry.DIRT.name(),
                     ItemRegistry.COBBLESTONE.name(),

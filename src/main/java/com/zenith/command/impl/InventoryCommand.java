@@ -14,7 +14,10 @@ import com.zenith.util.ComponentSerializer;
 import com.zenith.util.RequestFuture;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.ClickItemAction;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.DropItemAction;
+import org.geysermc.mcprotocollib.protocol.data.game.item.ItemStack;
 import org.geysermc.mcprotocollib.protocol.data.game.item.component.DataComponentTypes;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetContentPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.inventory.ClientboundOpenScreenPacket;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -65,11 +68,61 @@ public class InventoryCommand extends Command {
         return command("inventory")
             .executes(c -> {
                 if (!verifyLoggedIn(c.getSource().getEmbed())) return;
-                printInvAscii(c.getSource().getMultiLineOutput(), true);
+                if (c.getSource().getSource() == CommandSources.SPECTATOR) {
+                    var session = c.getSource().getInGamePlayerInfo().session();
+                    var inventoryCache = CACHE.getPlayerCache().getInventoryCache();
+                    var container = inventoryCache.getContainers().get(inventoryCache.getOpenContainerId());
+                    if (container == inventoryCache.getContainers().defaultReturnValue()) {
+                        container = inventoryCache.getPlayerInventory();
+                    }
+                    if (container.getContainerId() != 0) {
+                        session.sendAsync(new ClientboundOpenScreenPacket(container.getContainerId(), container.getType(), container.getTitle()));
+                    }
+                    session.sendAsync(new ClientboundContainerSetContentPacket(
+                        container.getContainerId(),
+                        container.getStateId(),
+                        container.getContents().toArray(new ItemStack[0]),
+                        null));
+                    if (container.getContainerId() == 0) {
+                        // todo: find a way to force spectator to open inv
+                        //  doesn't appear to be a way based on my review of mc client src
+                        c.getSource().getEmbed()
+                            .title("Inventory Synced")
+                            .description("Open inventory to view");
+                    } else {
+                        c.getSource().setNoOutput(true);
+                    }
+                } else {
+                    printInvAscii(c.getSource().getMultiLineOutput(), true);
+                }
             })
             .then(literal("show").executes(c -> {
                 if (!verifyLoggedIn(c.getSource().getEmbed())) return;
-                printInvAscii(c.getSource().getMultiLineOutput(), false);
+                if (c.getSource().getSource() == CommandSources.SPECTATOR) {
+                    var session = c.getSource().getInGamePlayerInfo().session();
+                    var inventoryCache = CACHE.getPlayerCache().getInventoryCache();
+                    var container = inventoryCache.getContainers().get(inventoryCache.getOpenContainerId());
+                    if (container == inventoryCache.getContainers().defaultReturnValue()) {
+                        container = inventoryCache.getPlayerInventory();
+                    }
+                    if (container.getContainerId() != 0) {
+                        session.sendAsync(new ClientboundOpenScreenPacket(container.getContainerId(), container.getType(), container.getTitle()));
+                    }
+                    session.sendAsync(new ClientboundContainerSetContentPacket(
+                        container.getContainerId(),
+                        container.getStateId(),
+                        container.getContents().toArray(new ItemStack[0]),
+                        null));
+                    if (container.getContainerId() == 0) {
+                        c.getSource().getEmbed()
+                            .title("Inventory Synced")
+                            .description("Open inventory to view");
+                    } else {
+                        c.getSource().setNoOutput(true);
+                    }
+                } else {
+                    printInvAscii(c.getSource().getMultiLineOutput(), false);
+                }
             }))
             .then(literal("hold").then(argument("slot", integer(36, 200)).executes(c -> {
                 if (!verifyAbleToDoInvActions(c.getSource().getEmbed())) return OK;

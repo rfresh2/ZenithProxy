@@ -32,6 +32,7 @@ import org.geysermc.mcprotocollib.protocol.data.game.item.component.DataComponen
 
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.UnaryOperator;
 
 import static com.zenith.Globals.CACHE;
@@ -336,7 +337,7 @@ public final class ElytraBehavior implements ProcessUtil {
 
             boolean canSeeAny = false;
             for (int i = rangeStartIncl; i < rangeEndExcl - 1; i++) {
-                if (ElytraBehavior.this.clearView(ctx.playerFeetAsVec(), this.path.getVec(i), false) || ElytraBehavior.this.clearView(ctx.playerHead(), this.path.getVec(i), false)) {
+                if (!canSeeAny && (ElytraBehavior.this.clearView(ctx.playerFeetAsVec(), this.path.getVec(i), false) || ElytraBehavior.this.clearView(ctx.playerHead(), this.path.getVec(i), false))) {
                     canSeeAny = true;
                 }
                 if (!ElytraBehavior.this.clearView(this.path.getVec(i), this.path.getVec(i + 1), false)) {
@@ -592,7 +593,12 @@ public final class ElytraBehavior implements ProcessUtil {
 
             var context = this.new SolverContext(true);
             this.solver = this.solverExecutor.submit(() -> {
-                npfContext.acquireReadLock();
+                while (!npfContext.tryAcquireReadLock()) {
+                    if (Thread.interrupted()) {
+                        return null; // the tick gave up on us
+                    }
+                    LockSupport.parkNanos(100_000L);
+                }
                 try {
                     return this.solveAngles(context);
                 } finally {
@@ -1243,7 +1249,7 @@ public final class ElytraBehavior implements ProcessUtil {
 
     public int findGoodElytra() {
         var invy = CACHE.getPlayerCache().getPlayerInventory();
-        for (int i = 9; i < 45; i++) {
+        for (int i = 45; i >= 9; i--) {
             var slot = invy.get(i);
             if (slot != null && slot.getId() == ItemRegistry.ELYTRA.id() && ItemUtil.getDamageUntilBreak(slot) > 2) {
                 return i;

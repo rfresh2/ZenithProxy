@@ -32,7 +32,7 @@ repositories {
     mavenLocal()
 }
 
-val mcplVersion = "26.3.0.7"
+val mcplVersion = "26.3.0.8"
 dependencies {
     api("com.github.rfresh2:JDA:6.7.37") {
         exclude(group = "club.minnced")
@@ -84,13 +84,13 @@ dependencies {
     api("org.jline:jline:4.7.1")
     api("ar.com.hjg:pngj:2.1.0")
     api("com.zaxxer:HikariCP:7.1.0")
-    api("org.postgresql:postgresql:42.7.13")
+    api("org.postgresql:postgresql:42.7.15")
     api("org.jdbi:jdbi3-postgres:3.55.0")
     api("com.google.guava:guava:33.7.1-jre")
     api("ch.qos.logback:logback-classic:1.6.4")
     api("org.slf4j:slf4j-api:2.0.18")
     api("org.slf4j:jul-to-slf4j:2.0.18")
-    api("com.mojang:brigadier:1.3.10")
+    api("com.mojang:brigadier:1.3.11")
     api("net.kyori:adventure-text-logger-slf4j")
     api("dev.omega24:upnp4j:1.0")
     api(platform("tools.jackson:jackson-bom:3.2.3"))
@@ -110,7 +110,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     compileOnly("com.google.auto.service:auto-service-annotations:1.1.1")
     annotationProcessor("com.google.auto.service:auto-service:1.1.1")
-    compileOnly("org.graalvm.sdk:nativeimage:25.5.5.0.3")
+    compileOnly("org.graalvm.sdk:nativeimage:25.6.5.1")
 }
 
 lombok {

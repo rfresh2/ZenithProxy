@@ -77,6 +77,7 @@ public class InventoryUtil {
     }
 
     // returns -1 if not found
+    @Deprecated
     public static int bestToolAgainst(Block block) {
         int bestInd = -1;
         double bestSpeed = -1;

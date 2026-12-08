@@ -6,11 +6,11 @@ import com.zenith.feature.pathfinder.*;
 import com.zenith.feature.pathfinder.goals.Goal;
 import com.zenith.feature.pathfinder.goals.GoalBlock;
 import com.zenith.feature.pathfinder.goals.GoalXZ;
+import com.zenith.feature.pathfinder.movement.MovementHelper;
 import com.zenith.feature.pathfinder.process.elytra.ElytraBehavior;
 import com.zenith.feature.pathfinder.process.elytra.NetherPathfinderContext;
 import com.zenith.feature.pathfinder.util.RotationUtils;
 import com.zenith.feature.player.*;
-import com.zenith.mc.block.Block;
 import com.zenith.mc.block.BlockPos;
 import com.zenith.mc.block.BlockRegistry;
 import com.zenith.mc.dimension.DimensionRegistry;
@@ -519,17 +519,8 @@ public class ElytraProcess extends BaritoneProcessHelper {
         return pos.y() >= dim.minY() && pos.y() < maxY;
     }
 
-    private boolean isSafeBlock(Block block) {
-        return block == BlockRegistry.NETHERRACK || block == BlockRegistry.GRAVEL || block == BlockRegistry.SOUL_SAND || block == BlockRegistry.SOUL_SOIL || (block == BlockRegistry.NETHER_BRICKS && false /* Baritone.settings().elytraAllowLandOnNetherFortress */)
-                || block == BlockRegistry.STONE || block == BlockRegistry.DEEPSLATE || block == BlockRegistry.GRASS_BLOCK || block == BlockRegistry.SAND || block == BlockRegistry.RED_SAND || block == BlockRegistry.TERRACOTTA
-                || block == BlockRegistry.SNOW || block == BlockRegistry.ICE || block == BlockRegistry.MYCELIUM || block == BlockRegistry.PODZOL
-                || block == BlockRegistry.DARK_OAK_LEAVES || block == BlockRegistry.JUNGLE_LEAVES
-                || block == BlockRegistry.END_STONE || block == BlockRegistry.BEDROCK
-                || block == BlockRegistry.OBSIDIAN || block == BlockRegistry.COBBLESTONE;
-    }
-
     private boolean isSafeBlock(BlockPos pos) {
-        return isSafeBlock(World.getBlock(pos));
+        return MovementHelper.canWalkOn(pos);
     }
 
     private boolean isAtEdge(BlockPos pos) {
@@ -582,7 +573,7 @@ public class ElytraProcess extends BaritoneProcessHelper {
             checkedSpots.add(mut.asLong());
             var block = World.getBlock(mut);
 
-            if (isSafeBlock(block)) {
+            if (isSafeBlock(mut)) {
                 if (!isAtEdge(mut)) {
                     return new BlockPos(mut);
                 }

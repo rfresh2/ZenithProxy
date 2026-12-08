@@ -6,6 +6,7 @@ import org.geysermc.mcprotocollib.auth.GameProfile;
 import java.util.List;
 import java.util.UUID;
 
+// note: GameProfile.Property cannot be read by Jackson as is, use gson
 public record HasJoinedResponse(String id, String name, List<GameProfile.Property> properties) implements ProfileData {
     @Override
     public UUID uuid() {

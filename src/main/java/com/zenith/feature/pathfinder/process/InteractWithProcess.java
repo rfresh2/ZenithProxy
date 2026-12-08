@@ -13,6 +13,7 @@ import com.zenith.feature.pathfinder.PathingRequestFuture;
 import com.zenith.feature.pathfinder.goals.Goal;
 import com.zenith.feature.pathfinder.goals.GoalBlock;
 import com.zenith.feature.pathfinder.goals.GoalNear;
+import com.zenith.feature.pathfinder.util.ToolSet;
 import com.zenith.feature.player.*;
 import com.zenith.feature.player.raycast.RaycastHelper;
 import com.zenith.mc.block.*;
@@ -447,7 +448,7 @@ public class InteractWithProcess extends BaritoneProcessHelper {
             if (canInteract()) {
                 Hand hand = Hand.MAIN_HAND;
                 if (autoTool) {
-                    int toolSlot = InventoryUtil.bestToolAgainst(BlockRegistry.STONE);
+                    int toolSlot = ToolSet.getBestInvSlot(BlockRegistry.STONE, CONFIG.client.extra.pathfinder.preferSilkTouch);
                     if (toolSlot >= 9) {
                         if (toolSlot < 36) { // in main inv
                             INVENTORY.submit(InventoryActionRequest.builder()
