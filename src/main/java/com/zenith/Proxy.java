@@ -126,7 +126,7 @@ public class Proxy {
     public void initEventHandlers() {
         EVENT_BUS.subscribe(
             this,
-            of(ClientDisconnectEvent.class, this::handleDisconnectEvent),
+            of(ClientDisconnectEvent.class, 10, this::handleDisconnectEvent),
             of(ClientConnectEvent.class, this::handleConnectEvent),
             of(QueueStartEvent.class, this::handleStartQueueEvent),
             of(QueuePositionUpdateEvent.class, this::handleQueuePositionUpdateEvent),
@@ -467,10 +467,13 @@ public class Proxy {
     /**
      * @throws IllegalStateException if already connected
      */
-    public synchronized void connect() {
+    public void connect() {
         connect(CONFIG.client.server.address, CONFIG.client.server.port);
     }
 
+    /**
+     * @throws IllegalStateException if already connected
+     */
     public synchronized void connect(final String address, final int port) {
         if (this.isConnected()) throw new IllegalStateException("Already connected!");
         if (this.client != null && !this.client.isTerminalState()) throw new IllegalStateException("Not Disconnected!");
@@ -498,15 +501,19 @@ public class Proxy {
     private static ProxyInfo getClientProxyInfo() {
         ProxyInfo proxyInfo = null;
         if (CONFIG.client.connectionProxy.enabled) {
-            if (!CONFIG.client.connectionProxy.user.isEmpty() || !CONFIG.client.connectionProxy.password.isEmpty())
-                proxyInfo = new ProxyInfo(CONFIG.client.connectionProxy.type,
-                                          new InetSocketAddress(CONFIG.client.connectionProxy.host,
-                                                                CONFIG.client.connectionProxy.port),
-                                          CONFIG.client.connectionProxy.user,
-                                          CONFIG.client.connectionProxy.password);
-            else proxyInfo = new ProxyInfo(CONFIG.client.connectionProxy.type,
-                                           new InetSocketAddress(CONFIG.client.connectionProxy.host,
-                                                                 CONFIG.client.connectionProxy.port));
+            if (!CONFIG.client.connectionProxy.user.isEmpty() || !CONFIG.client.connectionProxy.password.isEmpty()) {
+                proxyInfo = new ProxyInfo(
+                    CONFIG.client.connectionProxy.type,
+                    new InetSocketAddress(CONFIG.client.connectionProxy.host, CONFIG.client.connectionProxy.port),
+                    CONFIG.client.connectionProxy.user,
+                    CONFIG.client.connectionProxy.password
+                );
+            } else {
+                proxyInfo = new ProxyInfo(
+                    CONFIG.client.connectionProxy.type,
+                    new InetSocketAddress(CONFIG.client.connectionProxy.host, CONFIG.client.connectionProxy.port)
+                );
+            }
         }
         return proxyInfo;
     }
@@ -848,6 +855,9 @@ public class Proxy {
         this.didQueueSkip = false;
         this.queuePosition = 0;
         TPS.reset();
+        var client = this.client;
+        // terminal state unblocks next connect from occurring
+        if (client != null) client.setTerminalState(true);
     }
 
     public void handleConnectEvent(ClientConnectEvent event) {
