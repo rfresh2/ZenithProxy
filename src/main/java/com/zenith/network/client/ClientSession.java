@@ -85,7 +85,6 @@ public class ClientSession extends TcpClientSession {
 
     public void setDisconnected(final boolean disconnected) {
         this.disconnected = disconnected;
-        if (disconnected) setTerminalState(true);
         setOnline(false);
     }
 

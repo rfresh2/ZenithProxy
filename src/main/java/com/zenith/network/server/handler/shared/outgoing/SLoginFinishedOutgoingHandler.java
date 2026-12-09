@@ -136,7 +136,7 @@ public class SLoginFinishedOutgoingHandler implements PacketHandler<ClientboundL
     private void finishLogin(ServerSession session, GameProfile clientGameProfile, final AuthorizationState authState) {
         synchronized (this) {
             if (!Proxy.getInstance().isConnected()) {
-                    if (CONFIG.client.extra.autoConnectOnLogin && authState != AuthorizationState.SPECTATOR) {
+                if (CONFIG.client.extra.autoConnectOnLogin && authState != AuthorizationState.SPECTATOR) {
                     try {
                         SERVER_LOG.info("Auto connecting client on player login...");
                         Proxy.getInstance().connect();
