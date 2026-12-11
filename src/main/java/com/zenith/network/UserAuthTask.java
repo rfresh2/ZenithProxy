@@ -5,8 +5,8 @@ import com.zenith.network.server.ServerSession;
 import org.geysermc.mcprotocollib.auth.GameProfile;
 import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundLoginCompressionPacket;
 import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundLoginFinishedPacket;
+import org.jspecify.annotations.Nullable;
 
-import javax.crypto.SecretKey;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,10 +14,10 @@ import static com.zenith.Globals.CONFIG;
 
 public class UserAuthTask implements Runnable {
     private final ServerSession session;
-    private final SecretKey key;
+    private final @Nullable String sessionHash;
 
-    public UserAuthTask(ServerSession session, SecretKey key) {
-        this.key = key;
+    public UserAuthTask(ServerSession session, @Nullable String sessionHash) {
+        this.sessionHash = sessionHash;
         this.session = session;
     }
 
@@ -25,13 +25,11 @@ public class UserAuthTask implements Runnable {
     public void run() {
         session.setLoginState(ServerSession.LoginState.VERIFYING);
         GameProfile profile;
-        if (this.key != null) {
+        if (sessionHash != null) {
             final Optional<GameProfile> response = SessionServerApi.INSTANCE.hasJoined(
                 session.getUsername(),
-                SessionServerApi.INSTANCE.getSharedSecret(
-                    session.getServerId(),
-                    session.getKeyPair().getPublic(),
-                    this.key));
+                sessionHash
+            );
             if (response.isEmpty()) {
                 this.session.disconnect("Failed to verify username.");
                 return;
