@@ -3,6 +3,7 @@ package com.zenith.network.server.handler.shared.incoming;
 import com.zenith.network.UserAuthTask;
 import com.zenith.network.codec.PacketHandler;
 import com.zenith.network.server.ServerSession;
+import com.zenith.via.ZenithSessionAuthenticationProvider;
 import org.geysermc.mcprotocollib.protocol.packet.login.serverbound.ServerboundKeyPacket;
 
 import javax.crypto.SecretKey;
@@ -26,9 +27,9 @@ public class KeyHandler implements PacketHandler<ServerboundKeyPacket, ServerSes
             return null;
         }
         SecretKey key = packet.getSecretKey(privateKey);
-        session.enableEncryption(key);
+        var sessionHash = ZenithSessionAuthenticationProvider.enableEncryption(session, key);
         session.setLoginState(ServerSession.LoginState.AUTHENTICATING);
-        EXECUTOR.execute(new UserAuthTask(session, key));
+        EXECUTOR.execute(new UserAuthTask(session, sessionHash));
         return null;
     }
 }
