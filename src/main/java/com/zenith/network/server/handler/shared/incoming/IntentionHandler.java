@@ -1,5 +1,6 @@
 package com.zenith.network.server.handler.shared.incoming;
 
+import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import com.zenith.network.codec.PacketHandler;
 import com.zenith.network.server.ServerSession;
 import com.zenith.via.ZenithViaInitializer;
@@ -16,7 +17,13 @@ public class IntentionHandler implements PacketHandler<ClientIntentionPacket, Se
     public ClientIntentionPacket apply(final ClientIntentionPacket packet, final ServerSession session) {
         MinecraftProtocol protocol = session.getPacketProtocol();
         updateSessionMCVersion(session, packet);
-        session.setConnectingServerAddress(packet.getHostname());
+        var hostname = packet.getHostname();
+        if (session.getProtocolVersion().newerThanOrEqualTo(ProtocolVersion.v26_4)) {
+            // via 26.4 appends non-vanilla query properties like the pre-SRV address (_o).
+            var queryStart = hostname.indexOf('?');
+            if (queryStart >= 0) hostname = hostname.substring(0, queryStart);
+        }
+        session.setConnectingServerAddress(hostname);
         session.setConnectingServerPort(packet.getPort());
         if (mismatchedConnectingAddress(packet, session)) return null;
         switch (packet.getIntent()) {
@@ -47,10 +54,9 @@ public class IntentionHandler implements PacketHandler<ClientIntentionPacket, Se
     private static boolean mismatchedConnectingAddress(final ClientIntentionPacket packet, final ServerSession session) {
         if (!CONFIG.server.enforceMatchingConnectingAddress) return false;
         // special handling in here is related to how the mc client handles srv records and intents
-        var hostname = packet.getHostname();
+        var hostname = session.getConnectingServerAddress();
         if (hostname.endsWith(".")) {
-            // remove trailing dot
-            hostname = packet.getHostname().substring(0, packet.getHostname().length() - 1);
+            hostname = hostname.substring(0, hostname.length() - 1);
         }
         boolean hostnameMatch = CONFIG.server.getProxyAddressForTransfer().equals(hostname);
         boolean portMatch = CONFIG.server.getProxyPortForTransfer() == packet.getPort();
