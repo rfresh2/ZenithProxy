@@ -2,10 +2,11 @@
 package com.zenith.mc.biome;
 
 import com.zenith.mc.DynamicRegistry;
+
 import java.util.function.Supplier;
 
 public final class BiomeRegistry {
-    public static final DynamicRegistry<Biome> REGISTRY = new DynamicRegistry<Biome>(67);
+    public static final DynamicRegistry<Biome> REGISTRY = new DynamicRegistry<Biome>(68);
 
     public static final Supplier<Biome> BADLANDS = () -> REGISTRY.get("badlands");
 
@@ -60,6 +61,8 @@ public final class BiomeRegistry {
     public static final Supplier<Biome> FROZEN_RIVER = () -> REGISTRY.get("frozen_river");
 
     public static final Supplier<Biome> GROVE = () -> REGISTRY.get("grove");
+
+    public static final Supplier<Biome> ICE_CAVES = () -> REGISTRY.get("ice_caves");
 
     public static final Supplier<Biome> ICE_SPIKES = () -> REGISTRY.get("ice_spikes");
 
@@ -169,45 +172,46 @@ public final class BiomeRegistry {
         REGISTRY.register(new Biome(24, "frozen_peaks"));
         REGISTRY.register(new Biome(25, "frozen_river"));
         REGISTRY.register(new Biome(26, "grove"));
-        REGISTRY.register(new Biome(27, "ice_spikes"));
-        REGISTRY.register(new Biome(28, "jagged_peaks"));
-        REGISTRY.register(new Biome(29, "jungle"));
-        REGISTRY.register(new Biome(30, "lukewarm_ocean"));
-        REGISTRY.register(new Biome(31, "lush_caves"));
-        REGISTRY.register(new Biome(32, "mangrove_swamp"));
-        REGISTRY.register(new Biome(33, "meadow"));
-        REGISTRY.register(new Biome(34, "mushroom_fields"));
-        REGISTRY.register(new Biome(35, "nether_wastes"));
-        REGISTRY.register(new Biome(36, "ocean"));
-        REGISTRY.register(new Biome(37, "old_growth_birch_forest"));
-        REGISTRY.register(new Biome(38, "old_growth_pine_taiga"));
-        REGISTRY.register(new Biome(39, "old_growth_spruce_taiga"));
-        REGISTRY.register(new Biome(40, "pale_garden"));
-        REGISTRY.register(new Biome(41, "plains"));
-        REGISTRY.register(new Biome(42, "river"));
-        REGISTRY.register(new Biome(43, "savanna"));
-        REGISTRY.register(new Biome(44, "savanna_plateau"));
-        REGISTRY.register(new Biome(45, "small_end_islands"));
-        REGISTRY.register(new Biome(46, "snowy_beach"));
-        REGISTRY.register(new Biome(47, "snowy_plains"));
-        REGISTRY.register(new Biome(48, "snowy_slopes"));
-        REGISTRY.register(new Biome(49, "snowy_taiga"));
-        REGISTRY.register(new Biome(50, "soul_sand_valley"));
-        REGISTRY.register(new Biome(51, "sparse_jungle"));
-        REGISTRY.register(new Biome(52, "stony_peaks"));
-        REGISTRY.register(new Biome(53, "stony_shore"));
-        REGISTRY.register(new Biome(54, "sulfur_caves"));
-        REGISTRY.register(new Biome(55, "sunflower_plains"));
-        REGISTRY.register(new Biome(56, "swamp"));
-        REGISTRY.register(new Biome(57, "taiga"));
-        REGISTRY.register(new Biome(58, "the_end"));
-        REGISTRY.register(new Biome(59, "the_void"));
-        REGISTRY.register(new Biome(60, "warm_ocean"));
-        REGISTRY.register(new Biome(61, "warped_forest"));
-        REGISTRY.register(new Biome(62, "windswept_forest"));
-        REGISTRY.register(new Biome(63, "windswept_gravelly_hills"));
-        REGISTRY.register(new Biome(64, "windswept_hills"));
-        REGISTRY.register(new Biome(65, "windswept_savanna"));
-        REGISTRY.register(new Biome(66, "wooded_badlands"));
+        REGISTRY.register(new Biome(27, "ice_caves"));
+        REGISTRY.register(new Biome(28, "ice_spikes"));
+        REGISTRY.register(new Biome(29, "jagged_peaks"));
+        REGISTRY.register(new Biome(30, "jungle"));
+        REGISTRY.register(new Biome(31, "lukewarm_ocean"));
+        REGISTRY.register(new Biome(32, "lush_caves"));
+        REGISTRY.register(new Biome(33, "mangrove_swamp"));
+        REGISTRY.register(new Biome(34, "meadow"));
+        REGISTRY.register(new Biome(35, "mushroom_fields"));
+        REGISTRY.register(new Biome(36, "nether_wastes"));
+        REGISTRY.register(new Biome(37, "ocean"));
+        REGISTRY.register(new Biome(38, "old_growth_birch_forest"));
+        REGISTRY.register(new Biome(39, "old_growth_pine_taiga"));
+        REGISTRY.register(new Biome(40, "old_growth_spruce_taiga"));
+        REGISTRY.register(new Biome(41, "pale_garden"));
+        REGISTRY.register(new Biome(42, "plains"));
+        REGISTRY.register(new Biome(43, "river"));
+        REGISTRY.register(new Biome(44, "savanna"));
+        REGISTRY.register(new Biome(45, "savanna_plateau"));
+        REGISTRY.register(new Biome(46, "small_end_islands"));
+        REGISTRY.register(new Biome(47, "snowy_beach"));
+        REGISTRY.register(new Biome(48, "snowy_plains"));
+        REGISTRY.register(new Biome(49, "snowy_slopes"));
+        REGISTRY.register(new Biome(50, "snowy_taiga"));
+        REGISTRY.register(new Biome(51, "soul_sand_valley"));
+        REGISTRY.register(new Biome(52, "sparse_jungle"));
+        REGISTRY.register(new Biome(53, "stony_peaks"));
+        REGISTRY.register(new Biome(54, "stony_shore"));
+        REGISTRY.register(new Biome(55, "sulfur_caves"));
+        REGISTRY.register(new Biome(56, "sunflower_plains"));
+        REGISTRY.register(new Biome(57, "swamp"));
+        REGISTRY.register(new Biome(58, "taiga"));
+        REGISTRY.register(new Biome(59, "the_end"));
+        REGISTRY.register(new Biome(60, "the_void"));
+        REGISTRY.register(new Biome(61, "warm_ocean"));
+        REGISTRY.register(new Biome(62, "warped_forest"));
+        REGISTRY.register(new Biome(63, "windswept_forest"));
+        REGISTRY.register(new Biome(64, "windswept_gravelly_hills"));
+        REGISTRY.register(new Biome(65, "windswept_hills"));
+        REGISTRY.register(new Biome(66, "windswept_savanna"));
+        REGISTRY.register(new Biome(67, "wooded_badlands"));
     }
 }

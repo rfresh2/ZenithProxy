@@ -6,91 +6,91 @@ import com.zenith.mc.Registry;
 public final class FoodRegistry {
     public static final Registry<FoodData> REGISTRY = new Registry<FoodData>(44);
 
-    public static final FoodData APPLE = REGISTRY.register(new FoodData(1007, "apple", 64, 4.0f, 19.2f, false, true));
+    public static final FoodData APPLE = REGISTRY.register(new FoodData(1030, "apple", 64, 4.0f, 19.2f, false, true));
 
-    public static final FoodData MUSHROOM_STEW = REGISTRY.register(new FoodData(1061, "mushroom_stew", 1, 6.0f, 86.4f, false, true));
+    public static final FoodData MUSHROOM_STEW = REGISTRY.register(new FoodData(1084, "mushroom_stew", 1, 6.0f, 86.4f, false, true));
 
-    public static final FoodData BREAD = REGISTRY.register(new FoodData(1067, "bread", 64, 5.0f, 60.0f, false, true));
+    public static final FoodData BREAD = REGISTRY.register(new FoodData(1090, "bread", 64, 5.0f, 60.0f, false, true));
 
-    public static final FoodData PORKCHOP = REGISTRY.register(new FoodData(1097, "porkchop", 64, 3.0f, 10.8f, false, true));
+    public static final FoodData PORKCHOP = REGISTRY.register(new FoodData(1120, "porkchop", 64, 3.0f, 10.8f, false, true));
 
-    public static final FoodData COOKED_PORKCHOP = REGISTRY.register(new FoodData(1098, "cooked_porkchop", 64, 8.0f, 204.8f, false, true));
+    public static final FoodData COOKED_PORKCHOP = REGISTRY.register(new FoodData(1121, "cooked_porkchop", 64, 8.0f, 204.8f, false, true));
 
-    public static final FoodData GOLDEN_APPLE = REGISTRY.register(new FoodData(1100, "golden_apple", 64, 4.0f, 76.8f, true, true));
+    public static final FoodData GOLDEN_APPLE = REGISTRY.register(new FoodData(1123, "golden_apple", 64, 4.0f, 76.8f, true, true));
 
-    public static final FoodData ENCHANTED_GOLDEN_APPLE = REGISTRY.register(new FoodData(1101, "enchanted_golden_apple", 64, 4.0f, 76.8f, true, true));
+    public static final FoodData ENCHANTED_GOLDEN_APPLE = REGISTRY.register(new FoodData(1124, "enchanted_golden_apple", 64, 4.0f, 76.8f, true, true));
 
-    public static final FoodData PUFFERFISH_BUCKET = REGISTRY.register(new FoodData(1135, "pufferfish_bucket", 1, 1.0f, 0.4f, false, true));
+    public static final FoodData PUFFERFISH_BUCKET = REGISTRY.register(new FoodData(1159, "pufferfish_bucket", 1, 1.0f, 0.4f, false, true));
 
-    public static final FoodData SALMON_BUCKET = REGISTRY.register(new FoodData(1136, "salmon_bucket", 1, 2.0f, 1.6f, false, true));
+    public static final FoodData SALMON_BUCKET = REGISTRY.register(new FoodData(1160, "salmon_bucket", 1, 2.0f, 1.6f, false, true));
 
-    public static final FoodData COD_BUCKET = REGISTRY.register(new FoodData(1137, "cod_bucket", 1, 2.0f, 1.6f, false, true));
+    public static final FoodData COD_BUCKET = REGISTRY.register(new FoodData(1161, "cod_bucket", 1, 2.0f, 1.6f, false, true));
 
-    public static final FoodData TROPICAL_FISH_BUCKET = REGISTRY.register(new FoodData(1138, "tropical_fish_bucket", 1, 1.0f, 0.4f, false, true));
+    public static final FoodData TROPICAL_FISH_BUCKET = REGISTRY.register(new FoodData(1162, "tropical_fish_bucket", 1, 1.0f, 0.4f, false, true));
 
-    public static final FoodData COD = REGISTRY.register(new FoodData(1190, "cod", 64, 2.0f, 1.6f, false, true));
+    public static final FoodData COD = REGISTRY.register(new FoodData(1214, "cod", 64, 2.0f, 1.6f, false, true));
 
-    public static final FoodData SALMON = REGISTRY.register(new FoodData(1191, "salmon", 64, 2.0f, 1.6f, false, true));
+    public static final FoodData SALMON = REGISTRY.register(new FoodData(1215, "salmon", 64, 2.0f, 1.6f, false, true));
 
-    public static final FoodData TROPICAL_FISH = REGISTRY.register(new FoodData(1192, "tropical_fish", 64, 1.0f, 0.4f, false, false));
+    public static final FoodData TROPICAL_FISH = REGISTRY.register(new FoodData(1216, "tropical_fish", 64, 1.0f, 0.4f, false, false));
 
-    public static final FoodData PUFFERFISH = REGISTRY.register(new FoodData(1193, "pufferfish", 64, 1.0f, 0.4f, false, false));
+    public static final FoodData PUFFERFISH = REGISTRY.register(new FoodData(1217, "pufferfish", 64, 1.0f, 0.4f, false, false));
 
-    public static final FoodData COOKED_COD = REGISTRY.register(new FoodData(1194, "cooked_cod", 64, 5.0f, 60.0f, false, true));
+    public static final FoodData COOKED_COD = REGISTRY.register(new FoodData(1218, "cooked_cod", 64, 5.0f, 60.0f, false, true));
 
-    public static final FoodData COOKED_SALMON = REGISTRY.register(new FoodData(1195, "cooked_salmon", 64, 6.0f, 115.200005f, false, true));
+    public static final FoodData COOKED_SALMON = REGISTRY.register(new FoodData(1219, "cooked_salmon", 64, 6.0f, 115.200005f, false, true));
 
-    public static final FoodData COOKIE = REGISTRY.register(new FoodData(1236, "cookie", 64, 2.0f, 1.6f, false, true));
+    public static final FoodData COOKIE = REGISTRY.register(new FoodData(1260, "cookie", 64, 2.0f, 1.6f, false, true));
 
-    public static final FoodData MELON_SLICE = REGISTRY.register(new FoodData(1256, "melon_slice", 64, 2.0f, 4.8f, false, true));
+    public static final FoodData MELON_SLICE = REGISTRY.register(new FoodData(1280, "melon_slice", 64, 2.0f, 4.8f, false, true));
 
-    public static final FoodData DRIED_KELP = REGISTRY.register(new FoodData(1257, "dried_kelp", 64, 1.0f, 1.2f, false, true));
+    public static final FoodData DRIED_KELP = REGISTRY.register(new FoodData(1281, "dried_kelp", 64, 1.0f, 1.2f, false, true));
 
-    public static final FoodData BEEF = REGISTRY.register(new FoodData(1260, "beef", 64, 3.0f, 10.8f, false, true));
+    public static final FoodData BEEF = REGISTRY.register(new FoodData(1284, "beef", 64, 3.0f, 10.8f, false, true));
 
-    public static final FoodData COOKED_BEEF = REGISTRY.register(new FoodData(1261, "cooked_beef", 64, 8.0f, 204.8f, false, true));
+    public static final FoodData COOKED_BEEF = REGISTRY.register(new FoodData(1285, "cooked_beef", 64, 8.0f, 204.8f, false, true));
 
-    public static final FoodData CHICKEN = REGISTRY.register(new FoodData(1262, "chicken", 64, 2.0f, 4.8f, false, false));
+    public static final FoodData CHICKEN = REGISTRY.register(new FoodData(1286, "chicken", 64, 2.0f, 4.8f, false, false));
 
-    public static final FoodData COOKED_CHICKEN = REGISTRY.register(new FoodData(1263, "cooked_chicken", 64, 6.0f, 86.4f, false, true));
+    public static final FoodData COOKED_CHICKEN = REGISTRY.register(new FoodData(1287, "cooked_chicken", 64, 6.0f, 86.4f, false, true));
 
-    public static final FoodData ROTTEN_FLESH = REGISTRY.register(new FoodData(1264, "rotten_flesh", 64, 4.0f, 6.4f, false, false));
+    public static final FoodData ROTTEN_FLESH = REGISTRY.register(new FoodData(1288, "rotten_flesh", 64, 4.0f, 6.4f, false, false));
 
-    public static final FoodData SPIDER_EYE = REGISTRY.register(new FoodData(1272, "spider_eye", 64, 2.0f, 12.8f, false, false));
+    public static final FoodData SPIDER_EYE = REGISTRY.register(new FoodData(1296, "spider_eye", 64, 2.0f, 12.8f, false, false));
 
-    public static final FoodData CARROT = REGISTRY.register(new FoodData(1378, "carrot", 64, 3.0f, 21.6f, false, true));
+    public static final FoodData CARROT = REGISTRY.register(new FoodData(1403, "carrot", 64, 3.0f, 21.6f, false, true));
 
-    public static final FoodData POTATO = REGISTRY.register(new FoodData(1379, "potato", 64, 1.0f, 1.2f, false, true));
+    public static final FoodData POTATO = REGISTRY.register(new FoodData(1404, "potato", 64, 1.0f, 1.2f, false, true));
 
-    public static final FoodData BAKED_POTATO = REGISTRY.register(new FoodData(1380, "baked_potato", 64, 5.0f, 60.0f, false, true));
+    public static final FoodData BAKED_POTATO = REGISTRY.register(new FoodData(1405, "baked_potato", 64, 5.0f, 60.0f, false, true));
 
-    public static final FoodData POISONOUS_POTATO = REGISTRY.register(new FoodData(1381, "poisonous_potato", 64, 2.0f, 4.8f, false, false));
+    public static final FoodData POISONOUS_POTATO = REGISTRY.register(new FoodData(1406, "poisonous_potato", 64, 2.0f, 4.8f, false, false));
 
-    public static final FoodData GOLDEN_CARROT = REGISTRY.register(new FoodData(1383, "golden_carrot", 64, 6.0f, 172.8f, false, true));
+    public static final FoodData GOLDEN_CARROT = REGISTRY.register(new FoodData(1408, "golden_carrot", 64, 6.0f, 172.8f, false, true));
 
-    public static final FoodData PUMPKIN_PIE = REGISTRY.register(new FoodData(1392, "pumpkin_pie", 64, 8.0f, 76.8f, false, true));
+    public static final FoodData PUMPKIN_PIE = REGISTRY.register(new FoodData(1417, "pumpkin_pie", 64, 8.0f, 76.8f, false, true));
 
-    public static final FoodData RABBIT = REGISTRY.register(new FoodData(1400, "rabbit", 64, 3.0f, 10.8f, false, true));
+    public static final FoodData RABBIT = REGISTRY.register(new FoodData(1425, "rabbit", 64, 3.0f, 10.8f, false, true));
 
-    public static final FoodData COOKED_RABBIT = REGISTRY.register(new FoodData(1401, "cooked_rabbit", 64, 5.0f, 60.0f, false, true));
+    public static final FoodData COOKED_RABBIT = REGISTRY.register(new FoodData(1426, "cooked_rabbit", 64, 5.0f, 60.0f, false, true));
 
-    public static final FoodData RABBIT_STEW = REGISTRY.register(new FoodData(1402, "rabbit_stew", 1, 10.0f, 240.0f, false, true));
+    public static final FoodData RABBIT_STEW = REGISTRY.register(new FoodData(1427, "rabbit_stew", 1, 10.0f, 240.0f, false, true));
 
-    public static final FoodData MUTTON = REGISTRY.register(new FoodData(1415, "mutton", 64, 2.0f, 4.8f, false, true));
+    public static final FoodData MUTTON = REGISTRY.register(new FoodData(1440, "mutton", 64, 2.0f, 4.8f, false, true));
 
-    public static final FoodData COOKED_MUTTON = REGISTRY.register(new FoodData(1416, "cooked_mutton", 64, 6.0f, 115.200005f, false, true));
+    public static final FoodData COOKED_MUTTON = REGISTRY.register(new FoodData(1441, "cooked_mutton", 64, 6.0f, 115.200005f, false, true));
 
-    public static final FoodData CHORUS_FRUIT = REGISTRY.register(new FoodData(1434, "chorus_fruit", 64, 4.0f, 19.2f, true, false));
+    public static final FoodData CHORUS_FRUIT = REGISTRY.register(new FoodData(1459, "chorus_fruit", 64, 4.0f, 19.2f, true, false));
 
-    public static final FoodData BEETROOT = REGISTRY.register(new FoodData(1438, "beetroot", 64, 1.0f, 2.4f, false, true));
+    public static final FoodData BEETROOT = REGISTRY.register(new FoodData(1463, "beetroot", 64, 1.0f, 2.4f, false, true));
 
-    public static final FoodData BEETROOT_SOUP = REGISTRY.register(new FoodData(1440, "beetroot_soup", 1, 6.0f, 86.4f, false, true));
+    public static final FoodData BEETROOT_SOUP = REGISTRY.register(new FoodData(1465, "beetroot_soup", 1, 6.0f, 86.4f, false, true));
 
-    public static final FoodData SUSPICIOUS_STEW = REGISTRY.register(new FoodData(1492, "suspicious_stew", 1, 6.0f, 86.4f, true, true));
+    public static final FoodData SUSPICIOUS_STEW = REGISTRY.register(new FoodData(1518, "suspicious_stew", 1, 6.0f, 86.4f, true, true));
 
-    public static final FoodData SWEET_BERRIES = REGISTRY.register(new FoodData(1525, "sweet_berries", 64, 2.0f, 1.6f, false, true));
+    public static final FoodData SWEET_BERRIES = REGISTRY.register(new FoodData(1551, "sweet_berries", 64, 2.0f, 1.6f, false, true));
 
-    public static final FoodData GLOW_BERRIES = REGISTRY.register(new FoodData(1526, "glow_berries", 64, 2.0f, 1.6f, false, true));
+    public static final FoodData GLOW_BERRIES = REGISTRY.register(new FoodData(1552, "glow_berries", 64, 2.0f, 1.6f, false, true));
 
-    public static final FoodData HONEY_BOTTLE = REGISTRY.register(new FoodData(1533, "honey_bottle", 16, 6.0f, 14.400001f, true, false));
+    public static final FoodData HONEY_BOTTLE = REGISTRY.register(new FoodData(1559, "honey_bottle", 16, 6.0f, 14.400001f, true, false));
 }

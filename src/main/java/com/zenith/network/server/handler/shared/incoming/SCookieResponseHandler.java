@@ -4,7 +4,6 @@ import com.zenith.network.UserAuthTask;
 import com.zenith.network.codec.PacketHandler;
 import com.zenith.network.server.ServerSession;
 import org.geysermc.mcprotocollib.protocol.packet.common.clientbound.ServerboundCookieResponsePacket;
-import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundHelloPacket;
 
 import static com.zenith.Globals.*;
 
@@ -28,8 +27,7 @@ public class SCookieResponseHandler implements PacketHandler<ServerboundCookieRe
             session.getCookieCache().handleCookieResponse(cookieKey, packet.getPayload());
             if (session.getCookieCache().receivedAllCookieResponses()) {
                 if (CONFIG.server.verifyUsers) {
-                    session.setLoginState(ServerSession.LoginState.KEY);
-                    session.send(new ClientboundHelloPacket(session.getServerId(), session.getKeyPair().getPublic(), session.getChallenge(), true));
+                    session.requestKeys();
                 } else {
                     EXECUTOR.execute(new UserAuthTask(session, null));
                 }

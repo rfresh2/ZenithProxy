@@ -16,7 +16,7 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.geysermc.mcprotocollib.protocol.data.game.command.CommandParser;
 import org.geysermc.mcprotocollib.protocol.data.game.command.properties.CommandProperties;
-import org.geysermc.mcprotocollib.protocol.data.game.command.properties.TimeProperties;
+import org.geysermc.mcprotocollib.protocol.data.game.command.properties.IntegerProperties;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -128,6 +128,6 @@ public class TimeArgument implements SerializableArgumentType<Integer> {
 
     @Override
     public @Nullable CommandProperties commandProperties() {
-        return new TimeProperties(minimum);
+        return new IntegerProperties(minimum, maximum);
     }
 }

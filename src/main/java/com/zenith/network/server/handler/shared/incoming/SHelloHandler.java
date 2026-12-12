@@ -4,7 +4,6 @@ import com.zenith.network.UserAuthTask;
 import com.zenith.network.codec.PacketHandler;
 import com.zenith.network.server.ServerSession;
 import com.zenith.util.ChatUtil;
-import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundHelloPacket;
 import org.geysermc.mcprotocollib.protocol.packet.login.serverbound.ServerboundHelloPacket;
 import org.jspecify.annotations.NonNull;
 
@@ -29,8 +28,7 @@ public class SHelloHandler implements PacketHandler<ServerboundHelloPacket, Serv
             session.getCookieCache().getPackets(session::sendAsync, session);
         } else {
             if (CONFIG.server.verifyUsers) {
-                session.setLoginState(ServerSession.LoginState.KEY);
-                session.sendAsync(new ClientboundHelloPacket(session.getServerId(), session.getKeyPair().getPublic(), session.getChallenge(), true));
+                session.requestKeys();
             } else {
                 EXECUTOR.execute(new UserAuthTask(session, null));
             }

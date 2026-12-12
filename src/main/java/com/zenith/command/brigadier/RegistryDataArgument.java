@@ -79,7 +79,7 @@ public class RegistryDataArgument<T extends RegistryData> implements Serializabl
 
     @Override
     public @NonNull CommandParser commandParser() {
-        return CommandParser.RESOURCE_KEY;
+        return CommandParser.RESOURCE;
     }
 
     @Override

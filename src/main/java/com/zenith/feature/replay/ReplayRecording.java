@@ -97,7 +97,7 @@ public class ReplayRecording implements Closeable {
 
     // Start recording while we already have a logged in session
     private synchronized void lateStartRecording() {
-        writePacket0(0, new ClientboundLoginFinishedPacket(CACHE.getProfileCache().getProfile(), UUID.randomUUID()), Proxy.getInstance().getClient(), ProtocolState.LOGIN);
+        writePacket0(0, new ClientboundLoginFinishedPacket(CACHE.getProfileCache().getProfile(), UUID.randomUUID(), (byte) 0), Proxy.getInstance().getClient(), ProtocolState.LOGIN);
         CACHE.getRegistriesCache().getRegistryPackets(
             packet -> writePacket(System.nanoTime(), (MinecraftPacket) packet, Proxy.getInstance().getClient(), ProtocolState.CONFIGURATION),
             Proxy.getInstance().getClient());
@@ -119,10 +119,8 @@ public class ReplayRecording implements Closeable {
             new PlayerSpawnInfo(
                 World.getCurrentDimension().id(),
                 CACHE.getChunkCache().getWorldName(),
-                CACHE.getChunkCache().getHashedSeed(),
                 CACHE.getPlayerCache().getGameMode(),
                 CACHE.getPlayerCache().getGameMode(),
-                CACHE.getChunkCache().isDebug(),
                 CACHE.getChunkCache().isFlat(),
                 CACHE.getPlayerCache().getLastDeathPos(),
                 CACHE.getPlayerCache().getPortalCooldown(),
@@ -268,7 +266,7 @@ public class ReplayRecording implements Closeable {
         if (packet instanceof ClientboundLoginPacket) {
             recordSelfSpawn = true;
             if (preConnectSyncNeeded) {
-                writePacket0(0, new ClientboundLoginFinishedPacket(CACHE.getProfileCache().getProfile(), UUID.randomUUID()), session, ProtocolState.LOGIN);
+                writePacket0(0, new ClientboundLoginFinishedPacket(CACHE.getProfileCache().getProfile(), UUID.randomUUID(), (byte) 0), session, ProtocolState.LOGIN);
                 CACHE.getRegistriesCache().getRegistryPackets(
                     packet2 -> writePacket(System.nanoTime(), (MinecraftPacket) packet2, Proxy.getInstance().getClient(), ProtocolState.CONFIGURATION),
                     Proxy.getInstance().getClient());

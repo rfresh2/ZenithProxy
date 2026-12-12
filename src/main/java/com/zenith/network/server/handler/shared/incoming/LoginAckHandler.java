@@ -18,6 +18,9 @@ public class LoginAckHandler implements PacketHandler<ServerboundLoginAcknowledg
             session.disconnect("Unexpected login ack packet");
             return null;
         }
+        if (!session.getLoginOptions().applyAcknowledged(session, packet, CONFIG.server.compressionLevel)) {
+            return null;
+        }
         session.setLoginState(ServerSession.LoginState.ACCEPTED);
         session.switchInboundState(ProtocolState.CONFIGURATION);
         session.setClientLoaded(false);

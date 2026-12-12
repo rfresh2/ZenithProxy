@@ -7,6 +7,7 @@ import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import com.viaversion.viaversion.api.protocol.version.VersionProvider;
 import com.viaversion.viaversion.protocols.v26_3to26_4.provider.ConnectionOptionsProvider;
 import com.viaversion.viaversion.protocols.v26_3to26_4.provider.KeyExchangeProvider;
+import com.viaversion.viaversion.protocols.v26_3to26_4.provider.LegacyKeyExchangeProvider;
 import com.viaversion.viaversion.protocols.v26_3to26_4.provider.SessionAuthenticationProvider;
 import com.zenith.Proxy;
 import org.geysermc.mcprotocollib.protocol.codec.MinecraftCodec;
@@ -20,6 +21,7 @@ public class ZenithViaLoader implements ViaPlatformLoader {
         Via.getManager().getProviders().use(SessionAuthenticationProvider.class, new ZenithSessionAuthenticationProvider());
         var loginProvider = new ZenithViaLoginProvider();
         Via.getManager().getProviders().use(KeyExchangeProvider.class, loginProvider);
+        Via.getManager().getProviders().use(LegacyKeyExchangeProvider.class, loginProvider);
         Via.getManager().getProviders().use(ConnectionOptionsProvider.class, loginProvider);
         Via.getManager().getProviders().use(VersionProvider.class, (connection) ->
             connection.isClientSide()

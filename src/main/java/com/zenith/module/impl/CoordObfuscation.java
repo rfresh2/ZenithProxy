@@ -189,6 +189,7 @@ public class CoordObfuscation extends Module {
                 .outbound(ClientboundSetChunkCacheCenterPacket.class, new COSetChunkCacheCenterHandler())
                 .outbound(ClientboundSetDefaultSpawnPositionPacket.class, new COSetDefaultSpawnPositionHandler())
                 .outbound(ClientboundSetEntityDataPacket.class, new COSetEntityDataHandler())
+                .outbound(ClientboundAddEntityMotionPacket.class, new COAddEntityMotionHandler())
                 .outbound(ClientboundSetEntityMotionPacket.class, new COSetEntityMotionHandler())
                 .outbound(ClientboundSetEquipmentPacket.class, new COSetEquipmentHandler())
                 .outbound(ClientboundSoundPacket.class, new COSoundHandler())

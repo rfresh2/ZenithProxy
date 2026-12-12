@@ -46,8 +46,10 @@ public class COEntityPositionSyncHandler implements PacketHandler<ClientboundEnt
                     .map(s -> new ClientboundEntityPositionSyncPacket.PositionStep(coordObf.getCoordOffset(session).offsetVector(s.position()), s.tickOffset()))
                     .toList()
                 : null,
+            packet.isStartImmediately(),
             packet.getYaw(),
             packet.getPitch(),
+            packet.getHeadYaw(),
             packet.isOnGround()
         );
     }

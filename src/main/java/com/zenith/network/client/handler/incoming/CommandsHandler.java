@@ -10,7 +10,7 @@ public class CommandsHandler implements ClientEventLoopPacketHandler<Clientbound
     @Override
     public boolean applyAsync(final ClientboundCommandsPacket packet, final ClientSession session) {
         CACHE.getChatCache().setCommandNodes(packet.getNodes());
-        CACHE.getChatCache().setFirstCommandNodeIndex(packet.getFirstNodeIndex());
+        CACHE.getChatCache().setFirstCommandNodeIndex(packet.getRootIndex());
         return true;
     }
 }

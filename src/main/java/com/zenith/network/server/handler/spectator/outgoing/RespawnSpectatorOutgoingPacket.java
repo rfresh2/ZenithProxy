@@ -13,10 +13,8 @@ public class RespawnSpectatorOutgoingPacket implements PacketHandler<Clientbound
             new PlayerSpawnInfo(
                 packet.getCommonPlayerSpawnInfo().getDimension(),
                 packet.getCommonPlayerSpawnInfo().getWorldName(),
-                packet.getCommonPlayerSpawnInfo().getHashedSeed(),
                 GameMode.SPECTATOR,
                 GameMode.SPECTATOR,
-                packet.getCommonPlayerSpawnInfo().isDebug(),
                 packet.getCommonPlayerSpawnInfo().isFlat(),
                 packet.getCommonPlayerSpawnInfo().getLastDeathPos(),
                 packet.getCommonPlayerSpawnInfo().getPortalCooldown(),

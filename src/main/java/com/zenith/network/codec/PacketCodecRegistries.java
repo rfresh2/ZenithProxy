@@ -52,10 +52,7 @@ import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.level.Serve
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.level.ServerboundTeleportToEntityPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.*;
 import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.*;
-import org.geysermc.mcprotocollib.protocol.packet.login.serverbound.ServerboundCustomQueryAnswerPacket;
-import org.geysermc.mcprotocollib.protocol.packet.login.serverbound.ServerboundHelloPacket;
-import org.geysermc.mcprotocollib.protocol.packet.login.serverbound.ServerboundKeyPacket;
-import org.geysermc.mcprotocollib.protocol.packet.login.serverbound.ServerboundLoginAcknowledgedPacket;
+import org.geysermc.mcprotocollib.protocol.packet.login.serverbound.*;
 import org.geysermc.mcprotocollib.protocol.packet.status.clientbound.ClientboundPongResponsePacket;
 import org.geysermc.mcprotocollib.protocol.packet.status.clientbound.ClientboundStatusResponsePacket;
 import org.geysermc.mcprotocollib.protocol.packet.status.serverbound.ServerboundPingRequestPacket;
@@ -105,8 +102,9 @@ public final class PacketCodecRegistries {
                 .build())
             .state(ProtocolState.LOGIN, PacketHandlerStateCodec.clientBuilder()
                 .allowUnhandledInbound(false)
-                .inbound(ClientboundHelloPacket.class, new CHelloHandler())
-                .inbound(ClientboundLoginCompressionPacket.class, new CLoginCompressionHandler())
+                .inbound(ClientboundKeyPacket.class, new CKeyHandler())
+                .inbound(ClientboundApplyOptionsPacket.class, new CApplyOptionsHandler())
+                .inbound(ClientboundSetupCompressionPacket.class, new CLoginCompressionHandler())
                 .inbound(ClientboundLoginFinishedPacket.class, new CLoginFinishedHandler())
                 .inbound(ClientboundLoginDisconnectPacket.class, new LoginDisconnectHandler())
                 .inbound(ClientboundCustomQueryPacket.class, new CCustomQueryHandler())
@@ -174,9 +172,9 @@ public final class PacketCodecRegistries {
                 .inbound(ClientboundTabListPacket.class, new TabListDataHandler())
                 .inbound(ClientboundTrackedWaypointPacket.class, new TrackedWaypointHandler())
                 .inbound(ClientboundPlayerInfoUpdatePacket.class, new PlayerInfoUpdateHandler())
-                .inbound(ClientboundExplodePacket.class, new ExplodeHandler())
                 .inbound(ClientboundPlayerInfoRemovePacket.class, new PlayerInfoRemoveHandler())
                 .inbound(ClientboundSetActionBarTextPacket.class, new SetActionBarTextHandler())
+                .inbound(ClientboundAddEntityMotionPacket.class, new AddEntityMotionHandler())
                 .inbound(ClientboundSetEntityMotionPacket.class, new SetEntityMotionHandler())
                 .inbound(ClientboundForgetLevelChunkPacket.class, new ForgetLevelChunkHandler())
                 .inbound(ClientboundRecipeBookAddPacket.class, new RecipeBookAddHandler())
@@ -322,8 +320,8 @@ public final class PacketCodecRegistries {
                 .inbound(ServerboundCookieResponsePacket.class, new SCookieResponseHandler())
                 .inbound(ServerboundLoginAcknowledgedPacket.class, new LoginAckHandler())
                 .inbound(ServerboundCustomQueryAnswerPacket.class, new SCustomQueryAnswerHandler())
+                .inbound(ServerboundOptionsAppliedPacket.class, new OptionsAppliedHandler())
                 .outbound(ClientboundLoginFinishedPacket.class, new SLoginFinishedOutgoingHandler())
-                .postOutbound(ClientboundLoginCompressionPacket.class, new LoginCompressionPostOutgoingHandler())
                 .postOutbound(ClientboundCookieRequestPacket.class, new CookieRequestPostOutgoingHandler())
                 .build())
             .state(ProtocolState.STATUS, PacketHandlerStateCodec.serverBuilder()

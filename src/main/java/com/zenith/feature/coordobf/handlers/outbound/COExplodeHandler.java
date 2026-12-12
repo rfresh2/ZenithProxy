@@ -20,11 +20,9 @@ public class COExplodeHandler implements PacketHandler<ClientboundExplodePacket,
             coordObf.getCoordOffset(session).offsetZ(packet.getCenterZ()),
             packet.getRadius(),
             packet.getBlockCount(),
-            packet.getPlayerKnockback(),
-            coordObf.getCoordOffset(session).offsetParticle(packet.getExplosionParticle()),
+            packet.getExplosionParticle() == null ? null : coordObf.getCoordOffset(session).offsetParticle(packet.getExplosionParticle()),
             packet.getExplosionSound(),
-            new WeightedList<>(Collections.emptyList()),
-            packet.isPlaySound()
+            new WeightedList<>(Collections.emptyList())
         );
     }
 }

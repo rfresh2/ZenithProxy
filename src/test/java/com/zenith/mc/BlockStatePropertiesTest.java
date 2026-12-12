@@ -1,9 +1,7 @@
 package com.zenith.mc;
 
 import com.zenith.feature.player.World;
-import com.zenith.mc.block.Block;
-import com.zenith.mc.block.BlockRegistry;
-import com.zenith.mc.block.BlockStatePropertyRegistry;
+import com.zenith.mc.block.*;
 import com.zenith.mc.block.properties.SlabType;
 import com.zenith.mc.block.properties.api.BlockStateProperties;
 import com.zenith.mc.block.properties.api.Property;
@@ -13,6 +11,32 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class BlockStatePropertiesTest {
+    @Test
+    void generatedLiquidLevelsDistinguishSourcesAndFallingFluids() {
+        for (var block : new Block[]{BlockRegistry.WATER, BlockRegistry.LAVA}) {
+            var water = block == BlockRegistry.WATER;
+            var first = block.minStateId();
+            assertEquals(new FluidState(water, true, 8, false), World.getFluidState(first));
+            assertEquals(new FluidState(water, false, 7, false), World.getFluidState(first + 1));
+            assertEquals(new FluidState(water, false, 8, true), World.getFluidState(first + 8));
+        }
+    }
+
+    @Test
+    void generatedPistonReactionsMatchVanilla() {
+        assertEquals(PushReaction.NORMAL, BlockRegistry.STONE.pushReaction());
+        assertEquals(PushReaction.BLOCK, BlockRegistry.OBSIDIAN.pushReaction());
+        assertEquals(PushReaction.DESTROY, BlockRegistry.OAK_SAPLING.pushReaction());
+        assertEquals(PushReaction.PUSH_ONLY, BlockRegistry.WHITE_GLAZED_TERRACOTTA.pushReaction());
+    }
+
+    @Test
+    void jukeboxHasPlaylistMode() {
+        var definition = BlockStatePropertyRegistry.STATES.get(BlockRegistry.JUKEBOX.id());
+        assertTrue(definition.hasProperty(BlockStateProperties.PLAYLIST_MODE));
+        assertEquals(4, definition.getStates().size());
+    }
+
     @Test
     public void testMangrovePropaguleProperties() {
         var stateDefinition = BlockStatePropertyRegistry.STATES.get(BlockRegistry.MANGROVE_PROPAGULE.id());

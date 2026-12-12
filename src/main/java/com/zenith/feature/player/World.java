@@ -64,7 +64,7 @@ public class World {
     public @Nullable Biome getBiome(final int x, final int y, final int z) {
         var section = getChunkSection(x, y, z);
         if (section == null) return null;
-        var biomeData = section.getBiome((x >> 2) & 3, (y >> 2) & 3, (z >> 2) & 3);
+        var biomeData = section.getBiome(x & 15, y & 15, z & 15);
         return BiomeRegistry.REGISTRY.get(biomeData);
     }
 

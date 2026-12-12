@@ -17,6 +17,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import org.geysermc.mcprotocollib.protocol.data.game.command.CommandNode;
 import org.geysermc.mcprotocollib.protocol.data.game.command.CommandParser;
 import org.geysermc.mcprotocollib.protocol.data.game.command.CommandType;
+import org.geysermc.mcprotocollib.protocol.data.game.command.SuggestionType;
 import org.geysermc.mcprotocollib.protocol.data.game.command.properties.*;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
@@ -110,14 +111,14 @@ public class McplBrigadierConverter {
         }
         CommandParser parser = null;
         CommandProperties properties = null;
-        String suggestionType = null;
+        SuggestionType suggestionType = null;
         if (node instanceof ArgumentCommandNode<CommandContext,?> argumentNode) {
             switch (argumentNode.getType()) {
                 case SerializableArgumentType t -> {
                     parser = t.commandParser();
                     properties = t.commandProperties();
                     if (t.askServerForSuggestions()) {
-                        suggestionType = "minecraft:ask_server";
+                        suggestionType = SuggestionType.ASK_SERVER;
                     }
                 }
                 case BoolArgumentType t -> {
@@ -140,11 +141,10 @@ public class McplBrigadierConverter {
                     properties = new IntegerProperties(t.getMinimum(), t.getMaximum());
                 }
                 case StringArgumentType t -> {
-                    parser = CommandParser.STRING;
-                    properties = switch (t.getType()) {
-                        case StringArgumentType.StringType.SINGLE_WORD -> StringProperties.SINGLE_WORD;
-                        case StringArgumentType.StringType.GREEDY_PHRASE -> StringProperties.GREEDY_PHRASE;
-                        case StringArgumentType.StringType.QUOTABLE_PHRASE -> StringProperties.QUOTABLE_PHRASE;
+                    parser = switch (t.getType()) {
+                        case StringArgumentType.StringType.SINGLE_WORD -> CommandParser.WORD;
+                        case StringArgumentType.StringType.GREEDY_PHRASE -> CommandParser.GREEDY_STRING;
+                        case StringArgumentType.StringType.QUOTABLE_PHRASE -> CommandParser.QUOTED_STRING;
                     };
                 }
                 default -> {
@@ -161,7 +161,8 @@ public class McplBrigadierConverter {
             name,
             parser,
             properties,
-            suggestionType // if null, the client should never ask for suggestions from the server
+            suggestionType,
+            null
         );
     }
 
@@ -227,22 +228,17 @@ public class McplBrigadierConverter {
                         var props = (LongProperties) node.getProperties();
                         yield LongArgumentType.longArg(props.getMin(), props.getMax());
                     }
-                    case STRING -> {
-                        var props = (StringProperties) node.getProperties();
-                        yield switch (props) {
-                            case SINGLE_WORD -> StringArgumentType.word();
-                            case QUOTABLE_PHRASE -> StringArgumentType.string();
-                            case GREEDY_PHRASE -> StringArgumentType.greedyString();
-                        };
-                    }
+                    case WORD -> StringArgumentType.word();
+                    case QUOTED_STRING -> StringArgumentType.string();
+                    case GREEDY_STRING -> StringArgumentType.greedyString();
                     case BLOCK_POS -> BlockPosArgument.blockPos();
-                    case VEC3 -> Vec3Argument.vec3();
-                    case VEC2 -> Vec2Argument.vec2();
+                    case VEC3 -> Vec3Argument.vec3(((VectorProperties) node.getProperties()).isCenterCorrect());
+                    case VEC2 -> Vec2Argument.vec2(((VectorProperties) node.getProperties()).isCenterCorrect());
                     case BLOCK_STATE -> BlockArgument.block();
                     case ITEM_STACK -> ItemArgument.item();
                     case MESSAGE -> MessageArgument.message(); // todo: implement
                     case ROTATION -> RotationArgument.rotation();
-                    case RESOURCE_KEY -> {
+                    case RESOURCE -> {
                         var props = (ResourceProperties) node.getProperties();
                         var key = props.getRegistryKey();
                         if ("entity_type".equals(key)) {
@@ -258,7 +254,10 @@ public class McplBrigadierConverter {
                     }
                     case RESOURCE_LOCATION -> ResourceLocationArgument.id();
                     case DIMENSION -> DimensionArgument.dimension();
-                    case TIME -> TimeArgument.time();
+                    case TIME -> {
+                        var props = (IntegerProperties) node.getProperties();
+                        yield TimeArgument.time(props.getMin(), props.getMax());
+                    }
                     default ->
                         // todo: not correct, but its a fine approximation for most arg types
                         CustomStringArgumentType.wordWithChars();

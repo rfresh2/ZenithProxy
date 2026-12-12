@@ -3,11 +3,11 @@ package com.zenith.network;
 import com.zenith.feature.api.sessionserver.SessionServerApi;
 import com.zenith.network.server.ServerSession;
 import org.geysermc.mcprotocollib.auth.GameProfile;
-import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundLoginCompressionPacket;
+import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundApplyOptionsPacket;
 import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundLoginFinishedPacket;
+import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundSetupCompressionPacket;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
 import java.util.UUID;
 
 import static com.zenith.Globals.CONFIG;
@@ -26,10 +26,7 @@ public class UserAuthTask implements Runnable {
         session.setLoginState(ServerSession.LoginState.VERIFYING);
         GameProfile profile;
         if (sessionHash != null) {
-            final Optional<GameProfile> response = SessionServerApi.INSTANCE.hasJoined(
-                session.getUsername(),
-                sessionHash
-            );
+            var response = SessionServerApi.INSTANCE.hasJoined(session.getUsername(), sessionHash);
             if (response.isEmpty()) {
                 this.session.disconnect("Failed to verify username.");
                 return;
@@ -47,14 +44,25 @@ public class UserAuthTask implements Runnable {
             profile = new GameProfile(uuid, session.getUsername());
         }
 
-        session.getProfileCache().setProfile(profile);
+        session.getEventLoop().execute(() -> {
+            session.getProfileCache().setProfile(profile);
+            if (sessionHash != null) {
+                session.setLoginState(ServerSession.LoginState.WAITING_FOR_OPTIONS);
+                var packet = new ClientboundApplyOptionsPacket(session.getLoginOptions().flags());
+                session.getLoginOptions().expectAcknowledgement(packet);
+                session.send(packet);
+            } else {
+                finishLogin(session);
+            }
+        });
+    }
 
-        final var threshold = CONFIG.server.compressionThreshold;
+    public static void finishLogin(ServerSession session) {
+        var threshold = CONFIG.server.compressionThreshold;
         if (threshold >= 0) {
-            this.session.send(new ClientboundLoginCompressionPacket(threshold));
-        } else {
-            session.setCompressionThreshold(threshold, CONFIG.server.compressionLevel, true);
-            session.send(new ClientboundLoginFinishedPacket(profile, UUID.randomUUID()));
+            session.getLoginOptions().setCompressionThreshold(threshold);
+            session.send(new ClientboundSetupCompressionPacket(threshold));
         }
+        session.send(new ClientboundLoginFinishedPacket(session.getProfileCache().getProfile(), UUID.randomUUID(), session.getLoginOptions().flags()));
     }
 }

@@ -41,7 +41,8 @@ public class ReleaseChannelCommand extends Command {
         "26.1.1",
         "26.1.2",
         "26.2.0",
-        "26.3.0"
+        "26.3.0",
+        "26.4.0"
     );
 
     @Override

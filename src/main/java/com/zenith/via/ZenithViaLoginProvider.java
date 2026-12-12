@@ -4,6 +4,7 @@ import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.protocols.v26_3to26_4.crypto.SessionKeys26_4;
 import com.viaversion.viaversion.protocols.v26_3to26_4.provider.ConnectionOptionsProvider;
 import com.viaversion.viaversion.protocols.v26_3to26_4.provider.KeyExchangeProvider;
+import com.viaversion.viaversion.protocols.v26_3to26_4.provider.LegacyKeyExchangeProvider;
 import com.zenith.feature.api.sessionserver.SessionServerApi;
 import com.zenith.network.client.ClientSession;
 import com.zenith.util.config.Config;
@@ -17,7 +18,7 @@ import static com.zenith.Globals.EXECUTOR;
 import static com.zenith.util.DisconnectMessages.AUTH_REQUIRED;
 import static java.util.Objects.requireNonNull;
 
-public class ZenithViaLoginProvider implements KeyExchangeProvider, ConnectionOptionsProvider {
+public class ZenithViaLoginProvider implements KeyExchangeProvider, LegacyKeyExchangeProvider, ConnectionOptionsProvider {
     private static final AttributeKey<SessionKeys26_4> PENDING_KEYS = AttributeKey.valueOf(ZenithViaLoginProvider.class, "keys");
 
     @Override
@@ -28,8 +29,21 @@ public class ZenithViaLoginProvider implements KeyExchangeProvider, ConnectionOp
         if (channel.attr(PENDING_KEYS).setIfAbsent(keys) != null) {
             throw new IllegalStateException("Duplicate key exchange");
         }
-        if (!exchange.shouldAuthenticate()) {
+        authenticate(session, exchange.shouldAuthenticate(), keys.authenticationDigest(), exchange::sendResponse);
+    }
+
+    @Override
+    public void handleKeyExchange(UserConnection connection, LegacyKeyExchange exchange) {
+        var session = connection.getChannel().pipeline().get(ClientSession.class);
+        authenticate(session, exchange.shouldAuthenticate(), exchange.serverHash(), () -> {
             exchange.sendResponse();
+            session.enableEncryption(exchange.secretKey());
+        });
+    }
+
+    private void authenticate(ClientSession session, boolean shouldAuthenticate, String hash, Runnable respond) {
+        if (!shouldAuthenticate) {
+            respond.run();
             return;
         }
         if (CONFIG.authentication.accountType == Config.Authentication.AccountType.OFFLINE) {
@@ -42,9 +56,10 @@ public class ZenithViaLoginProvider implements KeyExchangeProvider, ConnectionOp
             session.disconnect("No Profile or Access Token provided.");
             return;
         }
+        var channel = session.getChannel();
         EXECUTOR.execute(() -> {
             try {
-                SessionServerApi.INSTANCE.joinServer(profile.getId(), token, keys.authenticationDigest());
+                SessionServerApi.INSTANCE.joinServer(profile.getId(), token, hash);
             } catch (Exception e) {
                 session.disconnect("Login failed: Authentication service unavailable.", e);
                 return;
@@ -52,7 +67,7 @@ public class ZenithViaLoginProvider implements KeyExchangeProvider, ConnectionOp
             channel.eventLoop().execute(() -> {
                 if (!channel.isActive()) return;
                 try {
-                    exchange.sendResponse();
+                    respond.run();
                 } catch (Exception e) {
                     session.disconnect("Failed to send key exchange response.", e);
                 }

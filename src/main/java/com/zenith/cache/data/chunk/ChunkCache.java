@@ -69,8 +69,6 @@ public class ChunkCache implements CachedData {
     protected int centerZ;
     protected int dimensionType;
     protected Key worldName;
-    protected long hashedSeed;
-    protected boolean debug;
     protected boolean flat;
     protected int seaLevel;
     protected BlockStatePredictionHandler blockStatePredictionHandler = new BlockStatePredictionHandler();
@@ -98,11 +96,9 @@ public class ChunkCache implements CachedData {
         }
     }
 
-    public void setCurrentWorld(final int dimensionId, final Key worldName, long hashedSeed, boolean debug, boolean flat) {
+    public void setCurrentWorld(final int dimensionId, final Key worldName, boolean flat) {
         this.dimensionType = dimensionId;
         this.worldName = worldName;
-        this.hashedSeed = hashedSeed;
-        this.debug = debug;
         this.flat = flat;
         var worldDimension = DimensionRegistry.REGISTRY.get(dimensionId);
         if (worldDimension == null) {
@@ -417,8 +413,6 @@ public class ChunkCache implements CachedData {
             this.dimensionType = 0;
             worldNames = asList(Key.key("minecraft:overworld"), Key.key("minecraft:the_nether"), Key.key("minecraft:the_end"));
             this.worldName = null;
-            this.hashedSeed = 0;
-            this.debug = false;
             this.flat = false;
             this.currentDimension = null;
             this.serverViewDistance = -1;
@@ -565,8 +559,6 @@ public class ChunkCache implements CachedData {
             this.worldName = Key.key("minecraft", currentDimension.name());
         }
         this.dimensionType = info.getDimension();
-        this.hashedSeed = info.getHashedSeed();
-        this.debug = info.isDebug();
         this.flat = info.isFlat();
         CACHE_LOG.debug("Updated current dimension to {}", newDim);
     }

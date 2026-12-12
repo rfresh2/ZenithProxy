@@ -16,10 +16,8 @@ public class CORespawnHandler implements PacketHandler<ClientboundRespawnPacket,
             new PlayerSpawnInfo(
                 packet.getCommonPlayerSpawnInfo().getDimension(),
                 packet.getCommonPlayerSpawnInfo().getWorldName(),
-                packet.getCommonPlayerSpawnInfo().getHashedSeed(),
                 packet.getCommonPlayerSpawnInfo().getGameMode(),
                 packet.getCommonPlayerSpawnInfo().getPreviousGamemode(),
-                packet.getCommonPlayerSpawnInfo().isDebug(),
                 packet.getCommonPlayerSpawnInfo().isFlat(),
                 null, // strip pos
                 packet.getCommonPlayerSpawnInfo().getPortalCooldown(),

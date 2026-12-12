@@ -88,10 +88,8 @@ public class SkinCommand extends Command {
                     new PlayerSpawnInfo(
                         World.getCurrentDimension().id(),
                         CACHE.getChunkCache().getWorldName(),
-                        CACHE.getChunkCache().getHashedSeed(),
                         CACHE.getPlayerCache().getGameMode(),
                         CACHE.getPlayerCache().getGameMode(),
-                        CACHE.getChunkCache().isDebug(),
                         CACHE.getChunkCache().isFlat(),
                         CACHE.getPlayerCache().getLastDeathPos(),
                         CACHE.getPlayerCache().getPortalCooldown(),

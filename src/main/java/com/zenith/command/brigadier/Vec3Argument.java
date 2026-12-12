@@ -10,6 +10,7 @@ import lombok.Data;
 import net.kyori.adventure.text.Component;
 import org.cloudburstmc.math.vector.Vector3d;
 import org.geysermc.mcprotocollib.protocol.data.game.command.CommandParser;
+import org.geysermc.mcprotocollib.protocol.data.game.command.properties.VectorProperties;
 import org.jspecify.annotations.NonNull;
 
 @Data
@@ -43,5 +44,10 @@ public class Vec3Argument implements SerializableArgumentType<Coordinates> {
     @Override
     public @NonNull CommandParser commandParser() {
         return CommandParser.VEC3;
+    }
+
+    @Override
+    public VectorProperties commandProperties() {
+        return new VectorProperties(centerCorrect);
     }
 }

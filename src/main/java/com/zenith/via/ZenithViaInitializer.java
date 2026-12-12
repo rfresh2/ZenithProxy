@@ -10,8 +10,13 @@ import com.viaversion.viaversion.platform.ViaCodecHandler;
 import com.viaversion.viaversion.protocol.ProtocolPipelineImpl;
 import com.zenith.Proxy;
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.channel.ChannelOutboundHandlerAdapter;
+import io.netty.channel.ChannelPipeline;
 import io.netty.util.AttributeKey;
 import org.geysermc.mcprotocollib.network.tcp.TcpPacketCodec;
+import org.geysermc.mcprotocollib.network.tcp.TcpPacketSizeDecoder;
+import org.geysermc.mcprotocollib.network.tcp.TcpPacketSizeEncoder;
 import org.geysermc.mcprotocollib.protocol.codec.MinecraftCodec;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -55,10 +60,17 @@ public class ZenithViaInitializer {
     public void serverViaChannelInitializer(final Channel channel) {
         if (!CONFIG.server.viaversion.enabled) return;
         init();
+        addCipherAnchors(channel.pipeline());
         var userConnection = new UserConnectionImpl(channel, false);
         new ProtocolPipelineImpl(userConnection);
         channel.pipeline().addBefore(TcpPacketCodec.ID, ViaCodecHandler.NAME, new ViaCodecHandler(userConnection));
         channel.attr(VIA_USER).set(userConnection);
+    }
+
+    // ViaBackwards inserts legacy ciphers before vanilla's framing handlers by name.
+    static void addCipherAnchors(ChannelPipeline pipeline) {
+        pipeline.addBefore(TcpPacketSizeDecoder.ID, "splitter", new ChannelInboundHandlerAdapter());
+        pipeline.addBefore(TcpPacketSizeEncoder.ID, "prepender", new ChannelOutboundHandlerAdapter());
     }
 
     private void updateClientViaProtocolVersion() {

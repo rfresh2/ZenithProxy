@@ -19,8 +19,8 @@ public class ClientCommandsOutgoingHandler implements PacketHandler<ClientboundC
                     0
                 );
             }
-            if (packet.getFirstNodeIndex() != 0) {
-                SERVER_LOG.warn("Unexpected root index on server command nodes: {}", packet.getFirstNodeIndex());
+            if (packet.getRootIndex() != 0) {
+                SERVER_LOG.warn("Unexpected root index on server command nodes: {}", packet.getRootIndex());
                 SERVER_LOG.warn("Skipping nodes combination.");
                 return new ClientboundCommandsPacket(
                     zenithCommandNodes,

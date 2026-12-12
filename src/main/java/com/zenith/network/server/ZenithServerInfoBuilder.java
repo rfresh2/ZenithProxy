@@ -81,7 +81,8 @@ public class ZenithServerInfoBuilder {
             getPlayerInfo(),
             getVersionInfo(session),
             getServerIcon(),
-            false
+            false,
+            null
         );
     }
 

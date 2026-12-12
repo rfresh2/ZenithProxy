@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.zenith"
-version = "26.3.0"
+version = "26.4.0"
 
 val javaReleaseVersion = 25
 val javaVersion = JavaLanguageVersion.of(25)
@@ -32,7 +32,7 @@ repositories {
     mavenLocal()
 }
 
-val mcplVersion = "26.3.0.9"
+val mcplVersion = "26.4.0.1"
 dependencies {
     api("com.github.rfresh2:JDA:6.7.37") {
         exclude(group = "club.minnced")

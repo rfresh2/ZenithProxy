@@ -31,6 +31,7 @@ public class SLoginFinishedOutgoingHandler implements PacketHandler<ClientboundL
         try {
             // finishLogin will send a second ClientboundLoginFinishedPacket, just return it as is
             if (session.isWhitelistChecked()) {
+                session.getLoginOptions().expectAcknowledgement(packet);
                 session.setLoginState(ServerSession.LoginState.PROTOCOL_SWITCHING);
                 return packet;
             }
@@ -203,7 +204,7 @@ public class SLoginFinishedOutgoingHandler implements PacketHandler<ClientboundL
         if (Proxy.getInstance().getCurrentPlayer().compareAndSet(null, session)) {
             SERVER_LOG.info("Logging in {} [{}] ({}) as controlling player", clientGameProfile.getName(), clientGameProfile.getId().toString(), session.getMCVersion());
             session.getEventLoop().execute(() -> {
-                session.send(new ClientboundLoginFinishedPacket(CACHE.getProfileCache().getProfile(), UUID.randomUUID()));
+                session.send(new ClientboundLoginFinishedPacket(CACHE.getProfileCache().getProfile(), UUID.randomUUID(), session.getLoginOptions().flags()));
                 session.switchOutboundState(ProtocolState.CONFIGURATION);
             });
             return true;
@@ -228,7 +229,7 @@ public class SLoginFinishedOutgoingHandler implements PacketHandler<ClientboundL
         }
         session.getSpectatorFakeProfileCache().setProfile(spectatorFakeProfile);
         session.getEventLoop().execute(() -> {
-            session.send(new ClientboundLoginFinishedPacket(spectatorFakeProfile, UUID.randomUUID()));
+            session.send(new ClientboundLoginFinishedPacket(spectatorFakeProfile, UUID.randomUUID(), session.getLoginOptions().flags()));
             session.switchOutboundState(ProtocolState.CONFIGURATION);
         });
         return true;

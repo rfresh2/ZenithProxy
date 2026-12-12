@@ -9,6 +9,7 @@ import com.zenith.mc.block.BlockRegistry;
 import com.zenith.network.ClientKeepAliveTask;
 import com.zenith.network.ClientPacketPingTask;
 import com.zenith.network.ClientPongTask;
+import com.zenith.network.LoginOptions;
 import com.zenith.network.codec.PacketCodecRegistries;
 import com.zenith.util.ComponentSerializer;
 import io.netty.channel.ChannelHandlerContext;
@@ -41,6 +42,7 @@ import static java.util.Objects.isNull;
 @Getter
 @Setter
 public class ClientSession extends TcpClientSession {
+    private final LoginOptions loginOptions = new LoginOptions();
     // client tick eventloop, separate from the netty event loop
     private final EventLoop clientEventLoop = new DefaultEventLoop(new DefaultThreadFactory("Client Event Loop", true));
     protected long ping = 0L;

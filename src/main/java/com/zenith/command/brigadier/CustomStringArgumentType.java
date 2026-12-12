@@ -6,10 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import lombok.Data;
 import lombok.Getter;
 import org.geysermc.mcprotocollib.protocol.data.game.command.CommandParser;
-import org.geysermc.mcprotocollib.protocol.data.game.command.properties.CommandProperties;
-import org.geysermc.mcprotocollib.protocol.data.game.command.properties.StringProperties;
 import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -60,12 +57,7 @@ public class CustomStringArgumentType implements SerializableArgumentType<String
 
     @Override
     public @NonNull CommandParser commandParser() {
-        return CommandParser.STRING;
-    }
-
-    @Override
-    public @Nullable CommandProperties commandProperties() {
-        return StringProperties.SINGLE_WORD;
+        return CommandParser.WORD;
     }
 
     @Getter

@@ -131,9 +131,9 @@ public class ComponentHasherTest {
         testHash(DataComponentTypes.CUSTOM_MODEL_DATA,
                  new CustomModelData(List.of(5.03F, 3.0F, -1.11F), List.of(true, true, false), List.of("2", "5", "7"), List.of()), -512419908);
 
-        testHash(DataComponentTypes.TOOLTIP_DISPLAY, new TooltipDisplay(false, List.of(DataComponentTypes.CONSUMABLE, DataComponentTypes.DAMAGE)), -816418453);
-        testHash(DataComponentTypes.TOOLTIP_DISPLAY, new TooltipDisplay(true, List.of()), 14016722);
-        testHash(DataComponentTypes.TOOLTIP_DISPLAY, new TooltipDisplay(false, List.of()), -982207288);
+        testHash(DataComponentTypes.TOOLTIP_DISPLAY, new TooltipDisplay(true, false, List.of(DataComponentTypes.CONSUMABLE, DataComponentTypes.DAMAGE)), -816418453);
+        testHash(DataComponentTypes.TOOLTIP_DISPLAY, new TooltipDisplay(true, true, List.of()), 14016722);
+        testHash(DataComponentTypes.TOOLTIP_DISPLAY, new TooltipDisplay(true, false, List.of()), -982207288);
 
         testHash(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true, -1019818302);
         testHash(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false, 828198337);

@@ -35,8 +35,6 @@ public class LoginHandler implements PacketHandler<ClientboundLoginPacket, Clien
         CACHE.getChunkCache().setCurrentWorld(
             packet.getCommonPlayerSpawnInfo().getDimension(),
             packet.getCommonPlayerSpawnInfo().getWorldName(),
-            packet.getCommonPlayerSpawnInfo().getHashedSeed(),
-            packet.getCommonPlayerSpawnInfo().isDebug(),
             packet.getCommonPlayerSpawnInfo().isFlat()
         );
         CACHE.getChunkCache().setServerViewDistance(packet.getViewDistance());

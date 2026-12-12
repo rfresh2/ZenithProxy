@@ -3,23 +3,17 @@ package com.zenith.feature.api.sessionserver;
 import com.zenith.feature.api.Api;
 import com.zenith.feature.api.sessionserver.model.*;
 import org.geysermc.mcprotocollib.auth.GameProfile;
-import org.jspecify.annotations.Nullable;
 
-import javax.crypto.KeyGenerator;
-import javax.crypto.SecretKey;
-import java.math.BigInteger;
 import java.net.URLEncoder;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.PublicKey;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.zenith.Globals.*;
+import static com.zenith.Globals.DEFAULT_LOG;
+import static com.zenith.Globals.GSON;
 
 public class SessionServerApi extends Api {
     public static final SessionServerApi INSTANCE = new SessionServerApi();
@@ -35,8 +29,8 @@ public class SessionServerApi extends Api {
     /**
      * @throws RuntimeException on failure to join server
      */
-    public void joinServer(final UUID uuid, final String accessToken, final String sharedSecret) {
-        final JoinServerRequest request = new JoinServerRequest(uuid, accessToken, sharedSecret);
+    public void joinServer(final UUID uuid, final String accessToken, final String authenticationDigest) {
+        final JoinServerRequest request = new JoinServerRequest(uuid, accessToken, authenticationDigest);
         final HttpRequest httpRequest = buildBaseRequest("/session/minecraft/join")
             .POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(request)))
             .header("Content-Type", "application/json")
@@ -113,30 +107,5 @@ public class SessionServerApi extends Api {
             DEFAULT_LOG.debug("Request failed to: {}", httpRequest.uri(), e);
         }
         return Optional.empty();
-    }
-
-    public String getSharedSecret(String serverId, PublicKey publicKey, SecretKey secretKey) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-1");
-            digest.update(serverId.getBytes(StandardCharsets.ISO_8859_1));
-            digest.update(secretKey.getEncoded());
-            digest.update(publicKey.getEncoded());
-            return (new BigInteger(digest.digest())).toString(16);
-        } catch (NoSuchAlgorithmException var5) {
-            throw new IllegalStateException("Server ID hash algorithm unavailable.", var5);
-        }
-    }
-
-    public @Nullable SecretKey generateClientKey() {
-        SecretKey key;
-        try {
-            KeyGenerator gen = KeyGenerator.getInstance("AES");
-            gen.init(128);
-            key = gen.generateKey();
-        } catch (NoSuchAlgorithmException e) {
-            CLIENT_LOG.error("Failed to generate shared key.", e);
-            return null;
-        }
-        return key;
     }
 }

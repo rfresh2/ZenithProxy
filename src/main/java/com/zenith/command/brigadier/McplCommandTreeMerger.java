@@ -45,7 +45,8 @@ public class McplCommandTreeMerger {
             rootNodeA.getName(),
             rootNodeA.getParser(),
             rootNodeA.getProperties(),
-            rootNodeA.getSuggestionType()
+            rootNodeA.getSuggestionType(),
+            rootNodeA.getLiteralSuggestions()
         );
     }
 
@@ -66,7 +67,8 @@ public class McplCommandTreeMerger {
             node.getName(),
             node.getParser(),
             node.getProperties(),
-            node.getSuggestionType()
+            node.getSuggestionType(),
+            node.getLiteralSuggestions()
         );
     }
 }

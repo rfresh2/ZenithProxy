@@ -42,7 +42,6 @@ import org.geysermc.mcprotocollib.protocol.data.game.entity.type.EntityType;
 import org.geysermc.mcprotocollib.protocol.data.game.item.ItemStack;
 import org.geysermc.mcprotocollib.protocol.data.game.item.component.DataComponentTypes;
 import org.geysermc.mcprotocollib.protocol.data.game.scoreboard.CollisionRule;
-import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.level.ClientboundExplodePacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.ServerboundClientTickEndPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.inventory.ServerboundContainerClosePacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.level.ServerboundAcceptTeleportationPacket;
@@ -1481,13 +1480,6 @@ public final class Bot extends ModuleUtils {
 
     public void handleSetMotion(final double motionX, final double motionY, final double motionZ) {
         this.velocity.set(motionX, motionY, motionZ);
-    }
-
-    public void handleExplosion(final ClientboundExplodePacket packet) {
-        var knockback = packet.getPlayerKnockback();
-        if (knockback != null) {
-            this.velocity.add(knockback.getX(), knockback.getY(), knockback.getZ());
-        }
     }
 
     public void syncFromCache(boolean full) {

@@ -1,6 +1,7 @@
 package com.zenith.network.server;
 
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import com.viaversion.viaversion.protocols.v26_3to26_4.crypto.ConnectionCiphers;
 import com.zenith.Proxy;
 import com.zenith.cache.data.PlayerCache;
 import com.zenith.cache.data.ServerProfileCache;
@@ -15,6 +16,7 @@ import com.zenith.feature.ratelimiter.LoginRateLimiter;
 import com.zenith.feature.ratelimiter.PacketRateLimiter;
 import com.zenith.feature.spectator.SpectatorEntityRegistry;
 import com.zenith.feature.spectator.entity.SpectatorEntity;
+import com.zenith.network.LoginOptions;
 import com.zenith.network.STimeoutTask;
 import com.zenith.network.codec.PacketCodecRegistries;
 import com.zenith.util.ComponentSerializer;
@@ -23,6 +25,8 @@ import lombok.Getter;
 import lombok.Setter;
 import net.kyori.adventure.text.Component;
 import org.geysermc.mcprotocollib.auth.GameProfile;
+import org.geysermc.mcprotocollib.network.crypt.SessionKeyExchange;
+import org.geysermc.mcprotocollib.network.crypt.SessionKeys;
 import org.geysermc.mcprotocollib.network.packet.Packet;
 import org.geysermc.mcprotocollib.network.tcp.TcpServer;
 import org.geysermc.mcprotocollib.network.tcp.TcpServerSession;
@@ -38,12 +42,10 @@ import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.Clientbound
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.ClientboundRemoveEntitiesPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.ClientboundSetEntityDataPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.scoreboard.ClientboundSetPlayerTeamPacket;
+import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundKeyPacket;
 import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundLoginDisconnectPacket;
 import org.jspecify.annotations.Nullable;
 
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.*;
@@ -56,19 +58,10 @@ import static com.zenith.Globals.*;
 @Getter
 @Setter
 public class ServerSession extends TcpServerSession {
-    private static final KeyPair KEY_PAIR;
-    static {
-        try {
-            KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
-            gen.initialize(1024);
-            KEY_PAIR = gen.generateKeyPair();
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("Failed to generate server key pair.", e);
-        }
-    }
-    private static final SecureRandom random = new SecureRandom();
-
-    private final byte[] challenge = new byte[4];
+    private final LoginOptions loginOptions = new LoginOptions();
+    private static final SessionKeyExchange.ServerSideFactory KEY_FACTORY =
+        new SessionKeyExchange.ServerSideFactory(new SecureRandom(), 0);
+    private @Nullable SessionKeyExchange keyExchange;
     private String username = "?";
     // as requested by the player during login. may not be the same as what mojang api returns
     private final UUID defaultUUID = UUID.randomUUID();
@@ -136,17 +129,22 @@ public class ServerSession extends TcpServerSession {
     private static final boolean friendlyFire = false;
     private static final boolean seeFriendlyInvisibles = false;
 
-    public KeyPair getKeyPair() {
-        return KEY_PAIR;
-    }
-
-    public String getServerId() {
-        return "";
+    public void requestKeys() {
+        loginState = LoginState.KEY;
+        synchronized (KEY_FACTORY) {
+            keyExchange = KEY_FACTORY.createServerSide(getChannel().id(), "server", getPacketProtocol().getCodec().getProtocolVersion(), true);
+        }
+        send(new ClientboundKeyPacket(keyExchange.commonInfo().salt(), "server", keyExchange.publicKey(), true));
     }
 
     public ServerSession(final String host, final int port, final MinecraftProtocol protocol, final TcpServer server) {
         super(host, port, protocol, server);
-        random.nextBytes(this.challenge);
+    }
+
+    @Override
+    public void enableEncryption(SessionKeys keys) {
+        // ViaBackwards removes these handlers after acknowledging options for legacy clients.
+        enableEncryption(keys, ConnectionCiphers.DECRYPT_HANDLER, ConnectionCiphers.ENCRYPT_HANDLER);
     }
 
     public EventLoop getEventLoop() {
@@ -446,7 +444,7 @@ public class ServerSession extends TcpServerSession {
         LOGIN_RATE_LIMITER.reset(this);
         cookieCache.getStoreSrcPacket(this::send);
         try {
-            send(new ClientboundTransferPacket(address, port)).get(1L, TimeUnit.SECONDS);
+            send(new ClientboundTransferPacket(address, port, Map.of())).get(1L, TimeUnit.SECONDS);
         } catch (Exception e) {
             // fall through
         }
@@ -478,6 +476,7 @@ public class ServerSession extends TcpServerSession {
         KEY,
         AUTHENTICATING,
         VERIFYING,
+        WAITING_FOR_OPTIONS,
         WAITING_FOR_COOKIES,
         PROTOCOL_SWITCHING,
         ACCEPTED
