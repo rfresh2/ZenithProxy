@@ -417,30 +417,34 @@ public class World {
     }
 
     public MutableVec3d getFluidFlow(int x, int y, int z) {
-        return getFluidFlow(getBlockState(x, y, z));
+        return getFluidFlow(x, y, z, getFluidState(x, y, z));
     }
 
-    public MutableVec3d getFluidFlow(BlockState localBlockState) {
-        FluidState fluidState = getFluidState(localBlockState.id());
+    public MutableVec3d getFluidFlow(BlockState state) {
+        return getFluidFlow(state.x(), state.y(), state.z(), getFluidState(state.id()));
+    }
+
+    public MutableVec3d getFluidFlow(int blockX, int blockY, int blockZ, @Nullable FluidState fluidState) {
         if (fluidState == null) return new MutableVec3d(0, 0, 0);
-        float fluidHeight = getFluidHeight(fluidState, localBlockState.x(), localBlockState.y(), localBlockState.z());
+        // Flow uses each cell's own height, even when the same fluid is stacked above it.
+        float fluidHeight = fluidState.amount() / 9.0F;
         if (fluidHeight == 0) return new MutableVec3d(0, 0, 0);
         double flowX = 0;
         double flowZ = 0;
         for (var dir : Direction.HORIZONTALS) {
-            int x = localBlockState.x() + dir.x();
-            int y = localBlockState.y();
-            int z = localBlockState.z() + dir.z();
+            int x = blockX + dir.x();
+            int y = blockY;
+            int z = blockZ + dir.z();
             var adjacentBlockstateId = getBlockStateId(x, y, z);
             FluidState adjacentFluidState = getFluidState(adjacentBlockstateId);
             if (affectsFlow(fluidState, adjacentFluidState)) {
                 float fluidHDiffMult = 0.0F;
-                float offsetFluidHeight = getFluidHeight(adjacentFluidState, x, y, z);
+                float offsetFluidHeight = adjacentFluidState == null ? 0 : adjacentFluidState.amount() / 9.0F;
                 if (offsetFluidHeight == 0) {
-                    if (!blocksMotion(getBlock(adjacentBlockstateId))) {
+                    if (!getBlock(adjacentBlockstateId).blockTags().contains(BlockTags.BLOCKS_FLUID_FLOW)) {
                         FluidState adjacentBelowFluidState = getFluidState(getBlockStateId(x, y - 1, z));
                         if (affectsFlow(fluidState, adjacentBelowFluidState)) {
-                            offsetFluidHeight = getFluidHeight(adjacentBelowFluidState, x, y - 1, z);
+                            offsetFluidHeight = adjacentBelowFluidState == null ? 0 : adjacentBelowFluidState.amount() / 9.0F;
                             if (offsetFluidHeight > 0) {
                                 fluidHDiffMult = fluidHeight - (offsetFluidHeight - 0.8888889F);
                             }
@@ -460,8 +464,8 @@ public class World {
 
         if (fluidState.falling()) {
             for (var dir : Direction.HORIZONTALS) {
-                var blockState = getBlockState(localBlockState.x() + dir.x(), localBlockState.y(), localBlockState.z() + dir.z());
-                var blockStateAbove = getBlockState(localBlockState.x() + dir.x(), localBlockState.y() + 1, localBlockState.z() + dir.z());
+                var blockState = getBlockState(blockX + dir.x(), blockY, blockZ + dir.z());
+                var blockStateAbove = getBlockState(blockX + dir.x(), blockY + 1, blockZ + dir.z());
                 if (blockState.isSolidBlock() || blockStateAbove.isSolidBlock()) {
                     flowVec.normalize();
                     flowVec.add(0, -6, 0);
@@ -477,16 +481,20 @@ public class World {
         return block != BlockRegistry.COBWEB && block != BlockRegistry.BAMBOO_SAPLING && block.solidBlock();
     }
 
-    public float getFluidHeight(final @Nullable FluidState fluidState, int x, int y, int z) {
-        if (fluidState == null) return 0;
-        if (!fluidState.source()) {
-            var above = World.getFluidState(x, y+1, z);
-            if (above != null && ((above.water() && fluidState.water()) || (above.lava() && fluidState.lava()))) {
-                return 1.0f;
+    public boolean hasFullBottomFace(int x, int y, int z) {
+        for (var box : getBlockState(x, y, z).getCollisionBoxes()) {
+            if (box.minY() == 0 && box.minX() == 0 && box.maxX() == 1 && box.minZ() == 0 && box.maxZ() == 1) {
+                return true;
             }
         }
+        return false;
+    }
 
-        return fluidState.amount() / 9.0f;
+    public float getFluidHeight(final @Nullable FluidState fluidState, int x, int y, int z) {
+        if (fluidState == null) return 0;
+        var above = getFluidState(x, y + 1, z);
+        if (above != null && above.water() == fluidState.water()) return 1.0F;
+        return fluidState.amount() / 9.0F;
     }
 
     public boolean affectsFlow(FluidState inType, @Nullable FluidState fluidState) {
