@@ -34,7 +34,7 @@ repositories {
 
 val mcplVersion = "1.21.4.78"
 dependencies {
-    api("com.github.rfresh2:JDA:6.7.37") {
+    api("com.github.rfresh2:JDA:6.8.38") {
         exclude(group = "club.minnced")
         exclude(group = "net.java.dev.jna")
         exclude(group = "com.google.crypto.tink")
