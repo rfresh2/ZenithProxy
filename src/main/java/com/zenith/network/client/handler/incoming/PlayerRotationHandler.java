@@ -2,12 +2,12 @@ package com.zenith.network.client.handler.incoming;
 
 import com.zenith.Proxy;
 import com.zenith.feature.spectator.SpectatorSync;
-import com.zenith.module.impl.AntiAFK;
 import com.zenith.network.client.ClientSession;
 import com.zenith.network.codec.ClientEventLoopPacketHandler;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.player.ClientboundPlayerRotationPacket;
 
-import static com.zenith.Globals.*;
+import static com.zenith.Globals.BOT;
+import static com.zenith.Globals.CACHE;
 
 public class PlayerRotationHandler implements ClientEventLoopPacketHandler<ClientboundPlayerRotationPacket, ClientSession> {
     @Override
@@ -18,7 +18,6 @@ public class PlayerRotationHandler implements ClientEventLoopPacketHandler<Clien
             BOT.handlePlayerRotate();
         }
         SpectatorSync.syncPlayerPositionWithSpectators();
-        MODULE.get(AntiAFK.class).handlePlayerPosRotate();
         return true;
     }
 }
