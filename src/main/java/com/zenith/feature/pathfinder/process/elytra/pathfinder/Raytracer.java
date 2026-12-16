@@ -248,13 +248,11 @@ public final class Raytracer {
         return MISS;
     }
 
-    /**
-     * Traces the segment from (fx, fy, fz) to (tx, ty, tz). Returns where it hit a solid block, or
-     * null if it reached its end.
-     * The two points must be inside 0 <= y < 384, as must be the segment between them. A segment
-     * of no length is a point, which is a hit if it is inside a block; a coordinate that is not a
-     * finite number is refused.
-     */
+    /// Traces the segment from (fx, fy, fz) to (tx, ty, tz). Returns where it hit a solid block, or
+    /// null if it reached its end.
+    /// The two points must be inside 0 <= y < 384, as must be the segment between them. A segment
+    /// of no length is a point, which is a hit if it is inside a block; a coordinate that is not a
+    // finite number is refused.
     public static Vector3d raytrace(NetherPathfinder ctx, double fx, double fy, double fz, double tx, double ty, double tz, NetherPathfinder.CacheMiss fakeChunkMode) {
         final double vx = tx - fx;
         final double vy = ty - fy;
