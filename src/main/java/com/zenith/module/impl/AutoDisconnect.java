@@ -3,8 +3,11 @@ package com.zenith.module.impl;
 import com.github.rfresh2.EventConsumer;
 import com.zenith.Proxy;
 import com.zenith.cache.data.inventory.Container;
+import com.zenith.event.client.ClientBotTick;
 import com.zenith.event.module.*;
 import com.zenith.event.player.PlayerDisconnectedEvent;
+import com.zenith.feature.player.World;
+import com.zenith.mc.dimension.DimensionRegistry;
 import com.zenith.mc.item.ItemRegistry;
 import com.zenith.module.api.Module;
 import org.geysermc.mcprotocollib.protocol.data.game.item.ItemStack;
@@ -30,7 +33,8 @@ public class AutoDisconnect extends Module {
             of(PlayerDisconnectedEvent.class, this::handleProxyClientDisconnectedEvent),
             of(ServerPlayerInVisualRangeEvent.class, this::handleNewPlayerInVisualRangeEvent),
             of(TotemPopEvent.class, this::handleTotemPopEvent),
-            of(AutoReconnectDecisionEvent.class, this::handleAutoReconnectDecisionEvent)
+            of(AutoReconnectDecisionEvent.class, this::handleAutoReconnectDecisionEvent),
+            of(ClientBotTick.class, this::handleClientBotTick)
         );
     }
 
@@ -106,6 +110,19 @@ public class AutoDisconnect extends Module {
 
     private void doDisconnect(String reason) {
         Proxy.getInstance().disconnect(AUTODISCONNECT_REASON_PREFIX + reason);
+    }
+
+    public void handleClientBotTick(final ClientBotTick event) {
+        if (!CONFIG.client.extra.utility.actions.autoDisconnect.endLowYDisconnect) return;
+        if (World.getCurrentDimension() != DimensionRegistry.THE_END.get()) return;
+        var player = CACHE.getPlayerCache().getThePlayer();
+        if (player == null) return;
+        double y = player.getY();
+        if (y >= CONFIG.client.extra.utility.actions.autoDisconnect.endLowY) return;
+        if (!playerConnectedCheck()) return;
+        info("End Low Y: {} < {}", String.format("%.1f", y), CONFIG.client.extra.utility.actions.autoDisconnect.endLowY);
+        doDisconnect("End Low Y: " + BOT.blockPosition().y() + " < " + CONFIG.client.extra.utility.actions.autoDisconnect.endLowY
+                     + " at " + BOT.blockPosition());
     }
 
     private void handleAutoReconnectDecisionEvent(AutoReconnectDecisionEvent event) {

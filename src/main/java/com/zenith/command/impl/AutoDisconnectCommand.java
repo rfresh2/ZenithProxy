@@ -33,6 +33,7 @@ public class AutoDisconnectCommand extends Command {
               * Thunder: Disconnects during thunderstorms (i.e. avoid lightning burning down bases)
               * Unknown Player: Disconnects when a player not on the friends list, whitelist, or spectator whitelist is in visual range
               * TotemPop: Disconnects when your totem is popped
+              * End Low Y: Disconnects when in the end dimension and below a set y level
             Multiple modes can be enabled, they are non-exclusive
             
             Settings non-exclusive to modes:
@@ -48,6 +49,8 @@ public class AutoDisconnectCommand extends Command {
                 "unknownPlayer on/off",
                 "totemPop on/off",
                 "totemPop minTotemsRemaining <count>",
+                "endLowY on/off",
+                "endLowY <y>",
                 "whilePlayerConnected on/off",
                 "autoClientDisconnect on/off",
                 "cancelAutoReconnect on/off"
@@ -118,7 +121,18 @@ public class AutoDisconnectCommand extends Command {
                     CONFIG.client.extra.utility.actions.autoDisconnect.minTotemsRemaining = getInteger(c, "count");
                     c.getSource().getEmbed()
                         .title("Min Totems Remaining Set");
-                }))));
+                }))))
+            .then(literal("endLowY")
+                .then(argument("toggle", toggle()).executes(c -> {
+                    CONFIG.client.extra.utility.actions.autoDisconnect.endLowYDisconnect = getToggle(c, "toggle");
+                    c.getSource().getEmbed()
+                        .title("AutoDisconnect End Low Y " + toggleStrCaps(CONFIG.client.extra.utility.actions.autoDisconnect.endLowYDisconnect));
+                }))
+                .then(argument("yLevel", integer(-64, 320)).executes(c -> {
+                    CONFIG.client.extra.utility.actions.autoDisconnect.endLowY = getInteger(c, "yLevel");
+                    c.getSource().getEmbed()
+                        .title("AutoDisconnect End Low Y Level Updated!");
+                })));
     }
 
     @Override
@@ -131,6 +145,8 @@ public class AutoDisconnectCommand extends Command {
             .addField("Unknown Player", toggleStr(CONFIG.client.extra.utility.actions.autoDisconnect.onUnknownPlayerInVisualRange))
             .addField("Totem Pop", toggleStr(CONFIG.client.extra.utility.actions.autoDisconnect.onTotemPop))
             .addField("Min Totems Remaining", CONFIG.client.extra.utility.actions.autoDisconnect.minTotemsRemaining)
+            .addField("End Low Y", toggleStr(CONFIG.client.extra.utility.actions.autoDisconnect.endLowYDisconnect))
+            .addField("End Low Y Level", CONFIG.client.extra.utility.actions.autoDisconnect.endLowY)
             .addField("While Player Connected", toggleStr(CONFIG.client.extra.utility.actions.autoDisconnect.whilePlayerConnected))
             .addField("Auto Client Disconnect", toggleStr(CONFIG.client.extra.utility.actions.autoDisconnect.autoClientDisconnect))
             .addField("Cancel AutoReconnect", toggleStr(CONFIG.client.extra.utility.actions.autoDisconnect.cancelAutoReconnect))
