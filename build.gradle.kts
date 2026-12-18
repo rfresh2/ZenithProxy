@@ -34,7 +34,7 @@ repositories {
 
 val mcplVersion = "26.3.0.9"
 dependencies {
-    api("com.github.rfresh2:JDA:6.7.37") {
+    api("com.github.rfresh2:JDA:6.8.38") {
         exclude(group = "club.minnced")
         exclude(group = "net.java.dev.jna")
         exclude(group = "com.google.crypto.tink")
@@ -78,8 +78,8 @@ dependencies {
     api("com.github.rfresh2.fastutil.maps:reference-object-maps")
     api("com.github.rfresh2.fastutil.maps:long-double-maps")
     api("com.github.rfresh2.fastutil.queues:int-queues")
-    api("com.viaversion:viaversion-common:5.13.0")
-    api("com.viaversion:viabackwards-common:5.13.0")
+    api("com.viaversion:viaversion-common:5.13.2")
+    api("com.viaversion:viabackwards-common:5.13.2")
     api("com.viaversion:viarewind-common:4.2.1")
     api("org.jline:jline:4.7.1")
     api("ar.com.hjg:pngj:2.1.0")
