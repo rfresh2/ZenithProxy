@@ -1,6 +1,6 @@
 plugins {
     `java-library`
-    id("org.graalvm.buildtools.native") version "1.1.20"
+    id("org.graalvm.buildtools.native") version "1.1.21"
     id("com.gradleup.shadow") version "9.6.1"
     id("io.freefair.lombok") version "9.8.3"
     `maven-publish`
@@ -64,7 +64,7 @@ dependencies {
     api("io.netty:netty-resolver-dns-native-macos") { artifact { classifier = "osx-aarch_64" } }
     api("org.cloudburstmc.math:api:2.0")
     api("org.cloudburstmc.math:immutable:2.0")
-    api("org.redisson:redisson:4.8.0") {
+    api("org.redisson:redisson:4.9.0") {
         exclude(group = "io.netty")
     }
     api("com.github.rfresh2:SimpleEventBus:1.6")
@@ -93,7 +93,7 @@ dependencies {
     api("com.mojang:brigadier:1.3.11")
     api("net.kyori:adventure-text-logger-slf4j")
     api("dev.omega24:upnp4j:1.0")
-    api(platform("tools.jackson:jackson-bom:3.3.0"))
+    api(platform("tools.jackson:jackson-bom:3.3.1"))
     api("tools.jackson.core:jackson-databind")
     api("tools.jackson.dataformat:jackson-dataformat-smile")
 
