@@ -32,7 +32,7 @@ repositories {
     mavenLocal()
 }
 
-val mcplVersion = "1.21.4.78"
+val mcplVersion = "1.21.4.79"
 dependencies {
     api("com.github.rfresh2:JDA:6.8.38") {
         exclude(group = "club.minnced")
