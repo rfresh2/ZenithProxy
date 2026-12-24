@@ -237,7 +237,11 @@ public class BuildLimitPathFinder implements IElytraPathFinder {
                     return CompletableFuture.completedFuture(new UnpackedSegment(path.stream(), directPath.right()));
                 }
 
-                return netherCtx.pathFindAsync(src, new BlockPos(dst.x(), netherMaxHeight, dst.z()));
+                // Fallback: climb to the flight level instead of a lower pathfinder target the search can never reach above
+                path.add(src);
+                var directPath = generateDirectPath(path.get(path.size() - 1), new BlockPos(dst), 0, maxDirectPathSize);
+                path.addAll(directPath.left());
+                return CompletableFuture.completedFuture(new UnpackedSegment(path.stream(), directPath.right()));
             }
 
             return netherCtx.pathFindAsync(src, dst);
