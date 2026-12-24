@@ -42,6 +42,7 @@ public class ElytraProcess extends BaritoneProcessHelper {
     private final Set<BlockPos> badLandingSpots = new HashSet<>();
     private LandingSearchState landingSearchState;
     private long startedJumpStateTime = 0L;
+    private long lastLandingSearchLogTime = 0L;
 
     public State state() {
         return this.state;
@@ -66,6 +67,7 @@ public class ElytraProcess extends BaritoneProcessHelper {
         this.landingSearchState = null;
         this.reachedGoal = false;
         startedJumpStateTime = 0L;
+        lastLandingSearchLogTime = 0L;
         destroyBehaviorAsync();
         if (destroyNpf) {
             destroyNpfContextAsync();
@@ -117,7 +119,8 @@ public class ElytraProcess extends BaritoneProcessHelper {
         if (ctx.player().isFallFlying() && state() != State.LANDING && (this.behavior.pathManager.isComplete() || safetyLanding)) {
             var last = this.behavior.pathManager.path.getLast();
             if (last != null && (ctx.playerFeetAsVec().distanceSquared(Vector3d.from(last.x() + 0.5, last.y() + 0.5, last.z() + 0.5)) < (48 * 48) || safetyLanding) && (!goingToLandingSpot || (safetyLanding && this.landingSpot == null))) {
-                if (this.landingSearchState == null) {
+                if (this.landingSearchState == null && System.currentTimeMillis() - lastLandingSearchLogTime >= 1000L) {
+                    lastLandingSearchLogTime = System.currentTimeMillis();
                     info("Path complete, searching for safe landing spot...");
                 }
                 var landingSpot = findSafeLandingSpot(ctx.playerFeet());
@@ -515,7 +518,7 @@ public class ElytraProcess extends BaritoneProcessHelper {
     private static boolean isInBounds(BlockPos pos) {
         var dim = World.getCurrentDimension();
         int maxY = (dim == DimensionRegistry.THE_NETHER.get() && !false /* Baritone.settings().elytraAllowAboveRoof */)
-            ? 127 : Math.min(dim.minY() + 384, dim.buildHeight());
+            ? 127 : Math.min(dim.minY() + 384, dim.buildHeight()) + 4; // allow just above build limit for top-of-world platforms
         return pos.y() >= dim.minY() && pos.y() < maxY;
     }
 
@@ -548,7 +551,7 @@ public class ElytraProcess extends BaritoneProcessHelper {
     }
 
     private boolean hasAirBubble(BlockPos pos) {
-        final int radius = 4; // Half of the full width, rounded down, as we're counting blocks in each direction from the center
+        final int radius = 1; // Half of the full width, rounded down, as we're counting blocks in each direction from the center
         var mut = BlockPos.ZERO;
         for (int x = -radius; x <= radius; x++) {
             for (int y = -radius; y <= radius; y++) {
@@ -619,7 +622,9 @@ public class ElytraProcess extends BaritoneProcessHelper {
 
             var target = isChunkLoaded(dest) ? dest : origin;
             this.queue = new PriorityQueue<>(Comparator.<BlockPos>comparingInt(pos -> (pos.x() - target.x()) * (pos.x() - target.x()) + (pos.z() - target.z()) * (pos.z() - target.z())).thenComparingInt(pos -> -pos.y()));
-            this.queue.add(target);
+            // Start from the player's position (always air while falling) instead of dest,
+            // which may be buried inside solid terrain and would exhaust the queue immediately.
+            this.queue.add(origin);
         }
 
         private boolean isCompatible(BlockPos start, boolean useHeightmap) {
@@ -656,7 +661,7 @@ public class ElytraProcess extends BaritoneProcessHelper {
             if (isInBounds(pos) && World.getBlock(pos) == BlockRegistry.AIR) {
                 var actualLandingSpot = checkLandingSpot(pos, this.checkedPositions);
                 if (actualLandingSpot != null) {
-                    landingColumnHeight = SHORT_LANDING_COLUMN_HEIGHT;
+                    landingColumnHeight = 5; // Nether caves rarely have 15 clear blocks above the floor
                     if (isColumnAir(actualLandingSpot, landingColumnHeight) && hasAirBubble(actualLandingSpot.above(landingColumnHeight)) && !badLandingSpots.contains(actualLandingSpot.above(landingColumnHeight))) {
                         return actualLandingSpot.above(landingColumnHeight);
                     }
